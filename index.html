@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cineac Amsterdam – het actualiteitentheater aan de Reguliersbreestraat</title>
+<meta name="description" content="De Cineac van Jan Duiker aan de Reguliersbreestraat is weer een theater: arthouse, films over nu, een gesprek na elke vertoning, en een plek voor de buurt.">
+<link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/">
+<link rel="alternate" hreflang="en" href="https://www.cineac.amsterdam/en/">
+<style>
+  :root {
+    --ink: #120E0A;        /* warm nachtzwart */
+    --soot: #1E1812;       /* zwart met een vleug bruin */
+    --umber: #4A3A2A;      /* diepe sepia */
+    --sepia: #9C8261;      /* middentoon van een oude afdruk */
+    --paper: #EFE5D2;      /* vergeeld fotopapier */
+    --tube: #FFF3DC;       /* de kern van een neonbuis */
+    --glow: #E8B979;       /* de gloed eromheen */
+    --frame: min(1160px, 100% - 2.5rem);
+    --display: "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
+    --text: "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
+  }
+
+  /* Futura staat op Macs en iPhones. Elders valt de site terug op Jost,
+     een vrije Futura-achtige letter: zet jost.woff2 in de map fonts/ naast deze pagina. */
+  @font-face {
+    font-family: "Jost";
+    src: url("fonts/jost.woff2") format("woff2");
+    font-weight: 300 800;
+    font-display: swap;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* filmkorrel over alles, heel licht */
+  body::after {
+    content: "";
+    position: fixed; inset: -50%;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .32  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .16;
+    mix-blend-mode: overlay;
+    z-index: 50;
+  }
+
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+
+  .wrap { width: var(--frame); margin-inline: auto; }
+
+  h1, h2, h3, .top, .button, .meta, time, .years b {
+    font-family: var(--display);
+    font-stretch: condensed;
+  }
+  h2 {
+    font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: .01em;
+    margin: 0 0 2rem;
+    max-width: 16ch;
+  }
+  h3 { font-size: 1.5rem; font-weight: 600; line-height: 1.15; margin: 0 0 .4rem; letter-spacing: .01em; }
+  p { margin: 0 0 1.1rem; max-width: 60ch; }
+
+  /* ---------- kop ---------- */
+  .top {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 5;
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem;
+    width: var(--frame); margin-inline: auto; padding-top: 1.25rem;
+    font-size: 1.15rem;
+  }
+  .top a { text-decoration: none; color: var(--paper); opacity: .8; }
+  .top a:hover { opacity: 1; }
+  .top nav { display: flex; gap: 1.6rem; flex-wrap: wrap; }
+
+  /* ---------- de nacht ---------- */
+  .night {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-content: end;
+    padding-block: 5rem 4rem;
+    background:
+      radial-gradient(60% 55% at 50% 30%, rgba(232,185,121,.16), transparent 70%),
+      radial-gradient(120% 90% at 50% 120%, #000 30%, transparent 70%),
+      var(--ink);
+    overflow: hidden;
+  }
+  .sign { width: min(1100px, 100%); margin: 0 auto; display: block; height: auto; }
+  .sign .tube { fill: none; stroke: var(--tube); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .sign .halo { fill: none; stroke: var(--glow); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: .55; filter: url(#bloom); }
+  .sign .steel { fill: none; stroke: #3A2F24; stroke-width: 3; }
+  .sign .steel-lit { fill: none; stroke: #6B5640; stroke-width: 2.5; }
+  .sign text { font-family: var(--display); font-stretch: condensed; font-weight: 500; letter-spacing: 4px; }
+
+  /* één moment: het bord springt aan */
+  .lamp { opacity: 0; animation: ignite 1.8s steps(1, end) forwards; }
+  .lamp.l2 { animation-delay: .35s; } .lamp.l3 { animation-delay: .55s; }
+  .lamp.l4 { animation-delay: .8s; }  .lamp.l5 { animation-delay: 1s; }
+  .lamp.l6 { animation-delay: 1.15s; } .lamp.blade { animation-delay: 1.6s; }
+  .lamp.canopy { animation-delay: 2s; }
+  @keyframes ignite {
+    0% { opacity: 0; } 8% { opacity: .9; } 12% { opacity: .1; } 20% { opacity: 1; }
+    26% { opacity: .35; } 34% { opacity: 1; } 100% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lamp { animation: none; opacity: 1; } }
+
+  .night .intro {
+    display: grid; gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 900px) { .night .intro { grid-template-columns: 7fr 5fr; gap: 4rem; align-items: end; } }
+  .night h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem);
+    line-height: .98;
+    font-weight: 600;
+    color: var(--tube);
+    max-width: 15ch;
+  }
+  .night .intro p { color: #CDBFA6; margin: 0; }
+  .button {
+    display: inline-block; margin-top: 1.5rem;
+    padding: .75rem 1.3rem .7rem;
+    border: 1px solid var(--glow);
+    color: var(--tube);
+    text-decoration: none;
+    font-size: 1.15rem; letter-spacing: .03em;
+  }
+  .button:hover { background: rgba(232,185,121,.14); }
+
+  /* ---------- papier ---------- */
+  .print {
+    background: var(--paper);
+    color: var(--soot);
+    background-image: radial-gradient(130% 90% at 50% 40%, transparent 55%, rgba(74,58,42,.22));
+  }
+  .print a { color: var(--umber); }
+  section { padding-block: 6.5rem; }
+
+  /* manifest */
+  .manifest h2 { color: var(--tube); max-width: 14ch; font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.4rem); line-height: .95; }
+  .manifest .lead { font-size: clamp(1.3rem, 1.1rem + .7vw, 1.65rem); line-height: 1.45; color: var(--paper); max-width: 30ch; }
+  .manifest p { color: #CDBFA6; }
+  .manifest .voice { align-self: end; }
+  .manifest .voice p { font-size: 1.3rem; line-height: 1.5; color: var(--glow); font-style: italic; max-width: 30ch; margin-bottom: 1.6rem; }
+
+  /* doorlopend */
+  .split { display: grid; gap: 3rem; }
+  @media (min-width: 900px) { .split { grid-template-columns: 5fr 6fr; gap: 5rem; } }
+
+  .reel { margin-top: 2.5rem; }
+  .reel svg { width: 100%; height: auto; display: block; }
+  .reel figcaption { font-size: .95rem; color: var(--umber); margin-top: .75rem; max-width: none; }
+
+  .promises { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; }
+  .promises li { padding-top: 1rem; border-top: 1px solid rgba(74,58,42,.35); }
+  .promises p { margin: 0; }
+
+  /* programma, als een lichtbak */
+  .bill { background: var(--soot); }
+  .bill h2 { color: var(--tube); }
+  .board { border-top: 1px solid var(--umber); }
+  .board article {
+    display: grid; gap: .4rem 2.5rem;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--umber);
+  }
+  @media (min-width: 760px) { .board article { grid-template-columns: 15rem 1fr; } }
+  .board time, .board .meta { font-size: 1.5rem; color: var(--glow); line-height: 1.2; }
+  .board .meta { color: var(--sepia); }
+  .board p { color: #CDBFA6; margin: 0; }
+  .bill .button { margin-top: 2.5rem; }
+  .board .day { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .9rem; }
+  .board .day li { color: #CDBFA6; max-width: 62ch; padding-left: 4.2rem; position: relative; }
+  .board .day span { position: absolute; left: 0; font-family: var(--display); font-stretch: condensed; color: var(--glow); font-size: 1.15rem; }
+  .board .day b { color: var(--tube); font-weight: 600; }
+  .board .day + * { margin-top: 0; }
+  .board article p + .day { margin-top: 1rem; }
+
+  /* het gebouw */
+  .plan svg { width: 100%; height: auto; display: block; }
+  .plan figcaption { font-size: .95rem; color: var(--umber); margin-top: .75rem; }
+  .plan .wall { fill: none; stroke: var(--soot); stroke-width: 3; }
+  .plan .thin { fill: none; stroke: var(--soot); stroke-width: 1.2; }
+  .plan .axis { stroke: var(--umber); stroke-width: 1.2; stroke-dasharray: 6 6; }
+  .plan .seat { fill: none; stroke: var(--sepia); stroke-width: 1.4; }
+  .plan text { font-family: var(--display); font-stretch: condensed; font-size: 17px; fill: var(--umber); letter-spacing: .03em; }
+
+  .facts { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1.75rem; }
+  @media (min-width: 760px) { .facts { grid-template-columns: 1fr 1fr; gap: 2rem 3rem; } }
+  .facts li { border-left: 2px solid var(--sepia); padding-left: 1.1rem; }
+  .facts p { margin: 0; }
+
+  .years { list-style: none; margin: 4rem 0 0; padding: 0; border-top: 1px solid rgba(74,58,42,.35); }
+  .years li { display: grid; grid-template-columns: 6rem 1fr; gap: 1.5rem; padding-block: 1.1rem; border-bottom: 1px solid rgba(74,58,42,.35); }
+  .years b { font-size: 1.5rem; font-weight: 600; color: var(--umber); line-height: 1.3; }
+  .years p { margin: 0; }
+  .source { font-size: .95rem; color: var(--umber); margin-top: 2rem; }
+
+  /* meedoen */
+  .ways { display: grid; gap: 2.5rem; }
+  @media (min-width: 900px) { .ways { grid-template-columns: repeat(3, 1fr); gap: 3rem; } }
+  .ways p { color: #CDBFA6; }
+  .ways a { color: var(--tube); }
+
+  footer { border-top: 1px solid var(--umber); padding-block: 3rem 3.5rem; color: #CDBFA6; }
+  footer .wrap { display: grid; gap: 1.5rem; }
+  @media (min-width: 760px) { footer .wrap { grid-template-columns: repeat(3, 1fr); } }
+  footer p { margin: 0; font-size: 1rem; }
+  footer strong { color: var(--tube); font-family: var(--display); font-stretch: condensed; font-size: 1.3rem; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="#">Cineac</a>
+  <nav aria-label="Hoofdmenu">
+    <a href="#waarom">Waarom</a>
+    <a href="#programma">Programma</a>
+    <a href="#gebouw">Het gebouw</a>
+    <a href="#meedoen">Meedoen</a>
+    <a href="#contact">Contact</a>
+    <a href="en/" lang="en" hreflang="en">English</a>
+  </nav>
+</header>
+
+<main>
+  <div class="night">
+    <!-- Het lichtbord van Duiker bij nacht: neonbuizen op een stalen frame,
+         het verticale bord haaks op de gevel en de gebogen luifel. -->
+    <svg class="sign" viewBox="0 0 1200 700" aria-hidden="true">
+      <defs>
+        <filter id="bloom" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="7"/>
+        </filter>
+        <symbol id="C" overflow="visible"><path d="M88 30 Q82 0 48 0 Q8 0 8 80 Q8 160 48 160 Q82 160 88 130"/></symbol>
+        <symbol id="I" overflow="visible"><path d="M48 0 L48 160"/></symbol>
+        <symbol id="N" overflow="visible"><path d="M12 160 L12 0 L84 160 L84 0"/></symbol>
+        <symbol id="E" overflow="visible"><path d="M84 0 L14 0 L14 160 L84 160 M14 78 L70 78"/></symbol>
+        <symbol id="A" overflow="visible"><path d="M8 160 L48 0 L88 160 M24 104 L72 104"/></symbol>
+      </defs>
+
+      <!-- stalen frame: bovenrail, staven, onderrail -->
+      <g class="steel">
+        <path d="M230 250 L930 250 Q975 250 975 295"/>
+        <path d="M230 470 L930 470 Q975 470 975 515"/>
+        <path d="M262 250 V470 M342 250 V470 M422 250 V470 M502 250 V470 M582 250 V470 M662 250 V470 M742 250 V470 M822 250 V470 M902 250 V470"/>
+        <path d="M230 250 V470"/>
+        <!-- het gebouwvolume, nauwelijks zichtbaar in het donker -->
+        <path d="M200 470 V700 M200 560 L940 560 Q1010 560 1010 630 V700"/>
+      </g>
+
+      <!-- CINEAC op het dak -->
+      <g transform="translate(246 60)">
+        <g class="lamp l1"><use href="#C" class="halo"/><use href="#C" class="tube"/></g>
+        <g class="lamp l2" transform="translate(118 0)"><use href="#I" class="halo"/><use href="#I" class="tube"/></g>
+        <g class="lamp l3" transform="translate(236 0)"><use href="#N" class="halo"/><use href="#N" class="tube"/></g>
+        <g class="lamp l4" transform="translate(354 0)"><use href="#E" class="halo"/><use href="#E" class="tube"/></g>
+        <g class="lamp l5" transform="translate(472 0)"><use href="#A" class="halo"/><use href="#A" class="tube"/></g>
+        <g class="lamp l6" transform="translate(590 0)"><use href="#C" class="halo"/><use href="#C" class="tube"/></g>
+      </g>
+
+      <!-- de lichtlijnen onder de letters en langs het frame -->
+      <g class="lamp l6">
+        <path class="halo" d="M240 238 L930 238"/><path class="tube" d="M240 238 L930 238"/>
+      </g>
+
+      <!-- verticaal bord, haaks op de gevel -->
+      <g class="lamp blade" transform="translate(1040 180)">
+        <rect x="-34" y="-14" width="68" height="470" rx="6" class="steel-lit"/>
+        <g transform="scale(.42) translate(-48 0)">
+          <use href="#C" class="halo"/><use href="#C" class="tube"/>
+          <g transform="translate(0 185)"><use href="#I" class="halo"/><use href="#I" class="tube"/></g>
+          <g transform="translate(0 370)"><use href="#N" class="halo"/><use href="#N" class="tube"/></g>
+          <g transform="translate(0 555)"><use href="#E" class="halo"/><use href="#E" class="tube"/></g>
+          <g transform="translate(0 740)"><use href="#A" class="halo"/><use href="#A" class="tube"/></g>
+          <g transform="translate(0 925)"><use href="#C" class="halo"/><use href="#C" class="tube"/></g>
+        </g>
+      </g>
+
+      <!-- de gebogen luifel met lichtreclame -->
+      <g class="lamp canopy">
+        <path class="halo" d="M200 600 L930 600 Q990 600 990 655"/>
+        <path class="tube" d="M200 600 L930 600 Q990 600 990 655"/>
+        <text x="560" y="588" text-anchor="middle" font-size="30" fill="#FFF3DC" style="filter:drop-shadow(0 0 6px #E8B979)">ACTUALITEITENTHEATER</text>
+      </g>
+    </svg>
+
+    <div class="wrap intro">
+      <div>
+        <h1>De Cineac is weer een theater.</h1>
+        <a class="button" href="#programma">Bekijk het programma</a>
+      </div>
+      <p>Arthouse en films over nu, met een gesprek na elke vertoning. Een zaal voor vijftig mensen, aan de Reguliersbreestraat 31, recht tegenover Tuschinski. Voor de stad, en vooral voor de buurt.</p>
+    </div>
+  </div>
+
+  <section class="bill manifest" id="waarom">
+    <div class="wrap">
+      <h2>Amsterdam is aangeharkt.</h2>
+      <div class="split">
+        <div>
+          <p class="lead">In de filmhuizen draait wat iedereen goed vindt, en na afloop is niemand het met elkaar oneens.</p>
+          <p class="lead">Hier wel. Wij draaien films waar je in de foyer ruzie over krijgt. Niet over het gelijk van gisteren, maar over wat nog niemand hardop zegt.</p>
+        </div>
+        <div class="voice">
+          <p>We missen het Amsterdam van Reve en Schippers. Toen een ezel nog een rechtszaak opleverde, een vloer van pindakaas kunst was, en er op zaterdagavond een happening was bij het Lieverdje.</p>
+          <p>We schreven ooit op een muur dat je in gelul niet kunt wonen. Dat is nog steeds zo.</p>
+          <p>Tarkovski op dinsdag, meezingen op zaterdag. Geen van beide hoeft uitgelegd te worden.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="print">
+    <div class="wrap split">
+      <div>
+        <h2>Doorlopend, van tien uur tot middernacht</h2>
+        <p>Vanaf 1934 was dit het actualiteitentheater van Amsterdam. Elke vijftig minuten begon het programma opnieuw: het journaal, documentaires en tekenfilms. Je liep binnen wanneer het je uitkwam.</p>
+        <p>Dat idee nemen we weer op. We vertonen films die raken aan wat er nu in de wereld gebeurt, vaak nog voordat ze in de bioscoop draaien. En daarna praten we verder.</p>
+        <figure class="reel" aria-label="Een dag in de oude Cineac: van 10 uur tot 24 uur, elke vijftig minuten een nieuw programma">
+          <svg viewBox="0 0 560 70">
+            <g fill="none" stroke="#1E1812" stroke-width="1.2">
+              <rect x="0.6" y="12" width="558.8" height="34"/>
+            </g>
+            <!-- 14 uur = 840 minuten; 1 minuut = 0.6667 px; programma's van 50 minuten = 33.3 px -->
+            <g fill="#1E1812">
+              <rect x="2" y="16" width="31" height="26"/><rect x="36" y="16" width="31" height="26"/>
+              <rect x="69" y="16" width="31" height="26"/><rect x="102" y="16" width="31" height="26"/>
+              <rect x="136" y="16" width="31" height="26"/><rect x="169" y="16" width="31" height="26"/>
+              <rect x="202" y="16" width="31" height="26"/><rect x="236" y="16" width="31" height="26"/>
+              <rect x="269" y="16" width="31" height="26"/><rect x="302" y="16" width="31" height="26"/>
+              <rect x="336" y="16" width="31" height="26"/><rect x="369" y="16" width="31" height="26"/>
+              <rect x="402" y="16" width="31" height="26"/><rect x="436" y="16" width="31" height="26"/>
+              <rect x="469" y="16" width="31" height="26"/><rect x="502" y="16" width="31" height="26"/>
+              <rect x="536" y="16" width="22" height="26"/>
+            </g>
+            <g font-family="Futura, Futura PT, Jost, Century Gothic, sans-serif" font-size="12" fill="#4A3A2A">
+              <text x="0" y="62">10:00</text>
+              <text x="560" y="62" text-anchor="end">24:00</text>
+            </g>
+          </svg>
+          <figcaption>Een dag in de oude Cineac: zeventien keer hetzelfde programma van vijftig minuten.</figcaption>
+        </figure>
+      </div>
+      <ul class="promises">
+        <li>
+          <h3>Films over nu</h3>
+          <p>Oorlog en herinnering, macht en technologie, klimaat, migratie. Documentaires en speelfilms van festivals uit binnen- en buitenland.</p>
+        </li>
+        <li>
+          <h3>Een gesprek na elke vertoning</h3>
+          <p>Met de makers, met mensen die ervan weten, en met elkaar. Soms in een andere taal, met tolk.</p>
+        </li>
+        <li>
+          <h3>Een theater voor de buurt</h3>
+          <p>Vijftig stoelen, betaalbare kaartjes, matinees voor kinderen. In de steeg naast het gebouw stonden vroeger kraampjes met gepofte kastanjes. Dat soort plek willen we weer zijn.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bill" id="programma">
+    <div class="wrap">
+      <h2>Programma</h2>
+      <div class="board">
+        <article>
+          <time datetime="2026-12-17">Donderdag 17 december</time>
+          <div>
+            <h3>Tarkovski: Andrei Rublev</h3>
+            <p>Een icoonschilder in het middeleeuwse Rusland, die in een wereld vol geweld blijft vragen waar kunst nog voor is. Daarna praten we met filmmaker Vladlena Sandu, voor wie Tarkovski de reden was om zelf films te gaan maken. De film duurt ruim drie uur.</p>
+          </div>
+        </article>
+        <article>
+          <time datetime="2026-12-19">Zaterdag 19 december</time>
+          <div>
+            <h3>Kerstmarkt</h3>
+            <p>Vintage kleding, vinyl, Zweedse meubels, Sovjetkunst en meer. Met eten en glühwein, in en rond de Cineac, waar vroeger de kastanjes werden gepoft. Tijden volgen.</p>
+          </div>
+        </article>
+        <article>
+          <time datetime="2026-12-27">Zondag 27 december</time>
+          <div>
+            <h3>De dag van de zielige film</h3>
+            <p>In deze stad huilt niemand meer in het openbaar. Ironie is veiliger. Tussen kerst en oud en nieuw doen we het toch: drie films over verlies, liefde en waardigheid, uit 1942, 1980 en 2017. Zielig is geen zwakte.</p>
+            <ul class="day">
+              <li><span>13.00</span> <b>Bambi</b> (1942). Kindermatinee. Voor veel kinderen het eerste verdriet in een bioscoop. Ouders mogen meehuilen.</li>
+              <li><span>16.00</span> <b>The Elephant Man</b> (David Lynch, 1980). Een man die als bezienswaardigheid wordt tentoongesteld, en de vraag wie hier eigenlijk naar wie kijkt.</li>
+              <li><span>20.00</span> <b>A Ghost Story</b> (David Lowery, 2017). Een geest blijft in zijn huis terwijl de tijd doorgaat en anderen er komen wonen. In een gebouw dat restaurant, club en casino was, voelt dat niet als fictie.</li>
+            </ul>
+          </div>
+        </article>
+        <article>
+          <span class="meta">Begin 2027</span>
+          <div>
+            <h3>In voorbereiding</h3>
+            <p>Avonden over wat je niet loslaat. Dingen waar je kwaad om wordt, en die je juist daarom beter wilt snappen. Titels en data volgen.</p>
+          </div>
+        </article>
+      </div>
+      <a class="button" href="mailto:manfred@cineac.amsterdam?subject=Graag%20op%20de%20hoogte%20van%20het%20programma">Houd mij op de hoogte</a>
+    </div>
+  </section>
+
+  <section class="print" id="gebouw">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2>Een gebouw van Jan Duiker</h2>
+          <p>Duiker bouwde de Cineac op een krappe, bijna vierkante kavel. Om de zaal zo lang mogelijk te maken, legde hij hem diagonaal in het gebouw, met de projectiecabine onder het balkon. Het geheel is een staalskelet, bekleed met zilvergeschilderde stalen panelen en glas.</p>
+          <p>Binnen was de zaal bewust kaal. De sfeer moest van de film zelf komen, niet van versiering. Precies het tegenovergestelde van het droompaleis aan de overkant.</p>
+        </div>
+        <figure class="plan" aria-label="Schematische plattegrond: een bijna vierkante kavel met de zaal diagonaal gelegd, het doek in een hoek en de kassa als ronde trommel op de stoep">
+          <svg viewBox="0 0 520 470">
+            <!-- kavel met afgeschuinde hoek -->
+            <path class="wall" d="M60 40 L440 40 L440 330 L380 400 L60 400 Z"/>
+            <!-- diagonale as van doek naar projectie -->
+            <line class="axis" x1="90" y1="70" x2="415" y2="372"/>
+            <!-- doek -->
+            <line class="wall" x1="75" y1="128" x2="148" y2="55"/>
+            <!-- stoelrijen als bogen rond de as -->
+            <path class="seat" d="M120 200 Q190 190 215 120"/>
+            <path class="seat" d="M130 245 Q225 232 258 135"/>
+            <path class="seat" d="M140 290 Q260 275 300 150"/>
+            <path class="seat" d="M150 335 Q295 318 342 165"/>
+            <!-- projectie onder het balkon -->
+            <rect class="thin" x="352" y="300" width="34" height="24" transform="rotate(43 369 312)"/>
+            <!-- kassa als glazen trommel op de stoep -->
+            <circle class="thin" cx="440" cy="420" r="16"/>
+            <text x="60" y="24">Regulierssteeg</text>
+            <text x="250" y="452" text-anchor="middle">Reguliersbreestraat</text>
+            <text x="96" y="46" transform="rotate(-45 96 46)">doek</text>
+            <text x="462" y="425">kassa</text>
+          </svg>
+          <figcaption>Schematisch, naar de beschrijving van Robert Vickery (1971). Geen bouwtekening.</figcaption>
+        </figure>
+      </div>
+
+      <ul class="facts">
+        <li><h3>Een gebouw dat naar de straat praat</h3><p>De kassa stond als glazen trommel op de stoep. Boven de ingang zat de projectiecabine achter gebogen glas, zodat voorbijgangers het licht van de projectoren zagen.</p></li>
+        <li><h3>Drie lagen licht</h3><p>Neonletters op de gevel, een verticaal CINEAC-bord haaks op de straat, en het grote bord op een stalen frame boven de hoek, te zien vanaf het Muntplein.</p></li>
+      </ul>
+
+      <ol class="years">
+        <li><b>1934</b><p>Op 18 oktober opent de Cineac, in opdracht van het Algemeen Handelsblad.</p></li>
+        <li><b>1935</b><p>Jan Duiker overlijdt, een jaar na de opening.</p></li>
+        <li><b>Later</b><p>De bioscoop sluit. Het gebouw wordt restaurant, club en casino, en wordt verbouwd door Cees Dam. Het is inmiddels een rijksmonument.</p></li>
+        <li><b>Nu</b><p>Het doek hangt weer: een filmzaal voor vijftig mensen en een repetitieruimte met uitzicht op Tuschinski.</p></li>
+      </ol>
+
+      <p class="source">Bronnen: Robert Vickery, ‘Bijvoet and Duiker’, Perspecta 13/14 (1971); <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/458911">Rijksmonumentenregister</a>; <a href="https://cinematreasures.org/theaters/11203">Cinema Treasures</a>.</p>
+    </div>
+  </section>
+
+  <section class="bill" id="meedoen">
+    <div class="wrap">
+      <h2>Meedoen</h2>
+      <div class="ways">
+        <div>
+          <h3>Voor de buurt</h3>
+          <p>Kom kijken, neem iemand mee, en vertel ons wat je graag zou zien. Ideeën voor een kinder- of buurtvoorstelling zijn welkom.</p>
+          <a href="mailto:manfred@cineac.amsterdam?subject=Idee%20voor%20de%20Cineac">Stuur een idee</a>
+        </div>
+        <div>
+          <h3>Voor makers en distributeurs</h3>
+          <p>Heb je een film die over nu gaat en een publiek zoekt dat erover wil praten? We vertonen graag, ook als voorpremière.</p>
+          <a href="mailto:manfred@cineac.amsterdam?subject=Film%20voor%20de%20Cineac">Stel een film voor</a>
+        </div>
+        <div>
+          <h3>Ruimte gebruiken</h3>
+          <p>De repetitieruimte kijkt uit op Tuschinski. Geschikt voor repetities, lezingen en kleine bijeenkomsten.</p>
+          <a href="mailto:manfred@cineac.amsterdam?subject=Ruimte%20in%20de%20Cineac">Vraag naar de mogelijkheden</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact" class="bill">
+  <div class="wrap">
+    <p><strong>Cineac</strong><br>Reguliersbreestraat 31<br>1017 CM Amsterdam</p>
+    <p>Recht tegenover Tuschinski,<br>tussen Muntplein en Rembrandtplein.</p>
+    <p><a href="mailto:manfred@cineac.amsterdam">manfred@cineac.amsterdam</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
