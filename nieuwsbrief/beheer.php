@@ -1,0 +1,219 @@
+<?php
+// Beheer van de nieuwsbrief. Inloggen gaat zonder wachtwoord: je krijgt een
+// eenmalige inloglink in de mailbox van manfred@cineac.amsterdam.
+define('CINEAC_NB', 1);
+require __DIR__ . '/lib.php';
+
+$https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+session_name('cineac_beheer');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/nieuwsbrief/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+session_start();
+header('X-Robots-Tag: noindex');
+header('Cache-Control: no-store');
+
+$db = db();
+$self = 'beheer.php';
+
+function flash(string $m): void { $_SESSION['flash'][] = $m; }
+function back(string $to = 'beheer.php'): never { header('Location: ' . $to); exit; }
+
+/* ---------- inloggen ---------- */
+
+if (isset($_GET['login'])) {
+    $t = preg_replace('/[^a-f0-9]/', '', $_GET['login']);
+    $st = $db->prepare('SELECT * FROM admin_tokens WHERE token = ?');
+    $st->execute([$t]);
+    $row = $st->fetch();
+    if ($row && !$row['used'] && $row['expires_at'] > time()) {
+        $db->prepare('UPDATE admin_tokens SET used = 1 WHERE token = ?')->execute([$t]);
+        session_regenerate_id(true);
+        $_SESSION['admin'] = true;
+        $_SESSION['csrf'] = new_token();
+        back();
+    }
+    page('Inloglink verlopen', '<p>Deze inloglink is al gebruikt of verlopen. <a href="' . $self . '">Vraag een nieuwe aan.</a></p>');
+}
+
+if (empty($_SESSION['admin'])) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'login') {
+        $last = (int)$db->query('SELECT MAX(created_at) FROM admin_tokens')->fetchColumn();
+        if (time() - $last < 60) {
+            page('Even geduld', '<p>Er is net al een inloglink verstuurd naar ' . h(NB_ADMIN_EMAIL) . '. Kijk in die mailbox.</p>');
+        }
+        $t = new_token();
+        $db->prepare('INSERT INTO admin_tokens (token, created_at, expires_at) VALUES (?, ?, ?)')
+           ->execute([$t, time(), time() + 15 * 60]);
+        $db->exec('DELETE FROM admin_tokens WHERE expires_at < ' . (time() - 86400));
+        nb_mail(NB_ADMIN_EMAIL, 'Inloglink voor het beheer van de Cineac-nieuwsbrief',
+            "Klik op deze link om in te loggen. Hij werkt één keer en een kwartier lang.\n\n"
+            . nb_base() . '/beheer.php?login=' . $t
+            . "\n\nHeb je dit niet zelf aangevraagd? Dan kun je deze mail negeren.");
+        page('Inloglink verstuurd', '<p>Kijk in de mailbox van ' . h(NB_ADMIN_EMAIL) . '. De link werkt een kwartier.</p>');
+    }
+    page('Beheer nieuwsbrief',
+        '<p>Je krijgt een inloglink in de mailbox van ' . h(NB_ADMIN_EMAIL) . '.</p>'
+        . '<form method="post"><input type="hidden" name="action" value="login"><button>Stuur inloglink</button></form>');
+}
+
+/* ---------- vanaf hier ingelogd ---------- */
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) { http_response_code(400); exit('Ongeldig formulier, herlaad de pagina.'); }
+    $action = $_POST['action'] ?? '';
+
+    if ($action === 'logout') { session_destroy(); back(); }
+
+    if ($action === 'import') {
+        $added = 0; $skipped = [];
+        $ins = $db->prepare("INSERT OR IGNORE INTO subscribers (email, name, lang, status, token, source, created_at, confirmed_at)
+                             VALUES (?, ?, ?, 'confirmed', ?, 'import', ?, ?)");
+        foreach (preg_split('/\R/', $_POST['lines'] ?? '') as $line) {
+            if (trim($line) === '') continue;
+            if (!preg_match('/[^\s<>,;"\']+@[^\s<>,;"\']+/', $line, $m) || !filter_var($m[0], FILTER_VALIDATE_EMAIL)) { $skipped[] = trim($line); continue; }
+            $lang = preg_match('/\[en\]/i', $line) ? 'en' : 'nl';
+            $name = clean_name(trim(str_replace([$m[0], '[en]', '[EN]', '[nl]', '[NL]', '<', '>', '"', ',', ';'], ' ', $line)));
+            $ins->execute([$m[0], $name, $lang, new_token(), now(), now()]);
+            if ($ins->rowCount()) $added++; else $skipped[] = $m[0] . ' (staat er al op)';
+        }
+        flash("$added toegevoegd." . ($skipped ? ' Overgeslagen: ' . implode(', ', $skipped) : ''));
+        back();
+    }
+
+    if ($action === 'unsub' || $action === 'delete') {
+        $id = (int)($_POST['id'] ?? 0);
+        if ($action === 'unsub') $db->prepare("UPDATE subscribers SET status='unsubscribed', unsubscribed_at=? WHERE id=?")->execute([now(), $id]);
+        else { $db->prepare('DELETE FROM subscribers WHERE id=?')->execute([$id]); $db->prepare('DELETE FROM deliveries WHERE subscriber_id=?')->execute([$id]); }
+        flash($action === 'unsub' ? 'Afgemeld.' : 'Verwijderd.');
+        back();
+    }
+
+    if ($action === 'test' || $action === 'send') {
+        $subject = trim($_POST['subject'] ?? '');
+        $body = str_replace("\r\n", "\n", trim($_POST['body'] ?? ''));
+        $aud = in_array($_POST['audience'] ?? '', ['all', 'nl', 'en'], true) ? $_POST['audience'] : 'all';
+        $_SESSION['draft'] = compact('subject', 'body', 'aud');
+        if ($subject === '' || $body === '') { flash('Onderwerp en tekst zijn allebei nodig.'); back(); }
+
+        if ($action === 'test') {
+            $fake = ['name' => 'Manfred', 'lang' => $aud === 'en' ? 'en' : 'nl', 'token' => 'test', 'email' => NB_ADMIN_EMAIL];
+            $ok = nb_mail(NB_ADMIN_EMAIL, '[TEST] ' . personalise($subject, $fake), personalise($body, $fake) . mailing_footer($fake));
+            flash($ok ? 'Testmail verstuurd naar ' . NB_ADMIN_EMAIL . '.' : 'Testmail kon niet worden verstuurd.');
+            back();
+        }
+
+        if (empty($_POST['zeker'])) { flash('Vink eerst aan dat je het zeker weet.'); back(); }
+        $db->prepare('INSERT INTO mailings (subject, body, audience, created_at) VALUES (?, ?, ?, ?)')->execute([$subject, $body, $aud, now()]);
+        $mid = (int)$db->lastInsertId();
+        [$sent, $failed] = run_mailing($mid);
+        unset($_SESSION['draft']);
+        flash("Verstuurd: $sent." . ($failed ? " Mislukt: $failed (opnieuw proberen kan bij Verzonden mailings)." : ''));
+        back();
+    }
+
+    if ($action === 'resume') {
+        [$sent, $failed] = run_mailing((int)($_POST['id'] ?? 0));
+        flash("Opnieuw geprobeerd. Verstuurd: $sent, mislukt: $failed.");
+        back();
+    }
+}
+
+function recipients(string $aud): array {
+    $sql = "SELECT * FROM subscribers WHERE status='confirmed'" . ($aud === 'all' ? '' : ' AND lang = ' . db()->quote($aud)) . ' ORDER BY id';
+    return db()->query($sql)->fetchAll();
+}
+
+// Verstuurt een mailing aan iedereen die hem nog niet (goed) gekregen heeft.
+function run_mailing(int $mid): array {
+    $db = db();
+    $st = $db->prepare('SELECT * FROM mailings WHERE id=?'); $st->execute([$mid]);
+    $m = $st->fetch();
+    if (!$m) return [0, 0];
+    @set_time_limit(0); ignore_user_abort(true);
+    $done = $db->prepare('SELECT ok FROM deliveries WHERE mailing_id=? AND subscriber_id=?');
+    $rec = $db->prepare('INSERT OR REPLACE INTO deliveries (mailing_id, subscriber_id, sent_at, ok) VALUES (?, ?, ?, ?)');
+    $sent = 0; $failed = 0;
+    foreach (recipients($m['audience']) as $s) {
+        $done->execute([$mid, $s['id']]);
+        if ((int)$done->fetchColumn() === 1) continue;
+        $ok = nb_mail($s['email'], personalise($m['subject'], $s), personalise($m['body'], $s) . mailing_footer($s), unsubscribe_headers($s));
+        $rec->execute([$mid, $s['id'], now(), $ok ? 1 : 0]);
+        $ok ? $sent++ : $failed++;
+        usleep(150000);
+    }
+    return [$sent, $failed];
+}
+
+/* ---------- export ---------- */
+
+if (($_GET['export'] ?? '') === 'csv') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="cineac-nieuwsbrief-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fputcsv($out, ['email', 'naam', 'taal', 'status', 'bron', 'aangemeld', 'bevestigd', 'afgemeld']);
+    foreach ($db->query('SELECT * FROM subscribers ORDER BY id') as $s) {
+        fputcsv($out, [$s['email'], $s['name'], $s['lang'], $s['status'], $s['source'], $s['created_at'], $s['confirmed_at'], $s['unsubscribed_at']]);
+    }
+    exit;
+}
+
+/* ---------- pagina ---------- */
+
+$csrf = '<input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '">';
+$html = '';
+foreach ($_SESSION['flash'] ?? [] as $f) $html .= '<p class="flash">' . h($f) . '</p>';
+unset($_SESSION['flash']);
+
+$counts = $db->query("SELECT status, lang, COUNT(*) n FROM subscribers GROUP BY status, lang")->fetchAll();
+$c = ['confirmed' => 0, 'pending' => 0, 'unsubscribed' => 0, 'nl' => 0, 'en' => 0];
+foreach ($counts as $r) { $c[$r['status']] += $r['n']; if ($r['status'] === 'confirmed') $c[$r['lang']] += $r['n']; }
+$html .= "<p><b>{$c['confirmed']}</b> op de lijst ({$c['nl']} Nederlands, {$c['en']} Engels), "
+       . "{$c['pending']} nog niet bevestigd, {$c['unsubscribed']} afgemeld. "
+       . '<a href="?export=csv">Download als CSV</a></p>';
+
+// Mailing opstellen
+$d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'aud' => 'all'];
+$opt = fn($v, $l) => '<option value="' . $v . '"' . ($d['aud'] === $v ? ' selected' : '') . ">$l</option>";
+$html .= '<h2>Mail versturen</h2><form method="post">' . $csrf
+    . '<label for="subject">Onderwerp</label><input id="subject" name="subject" value="' . h($d['subject']) . '">'
+    . '<label for="body">Tekst</label><textarea id="body" name="body">' . h($d['body']) . '</textarea>'
+    . '<p class="note">Schrijf {naam} waar de naam moet komen; wie geen naam heeft opgegeven, krijgt "Hallo," in plaats van "Hallo {naam},". '
+    . 'Een afmeldlink komt er vanzelf onder.</p>'
+    . '<label for="audience">Aan</label><select id="audience" name="audience">'
+    . $opt('all', "Iedereen ({$c['confirmed']})") . $opt('nl', "Alleen Nederlands ({$c['nl']})") . $opt('en', "Alleen Engels ({$c['en']})") . '</select>'
+    . '<div class="row"><button name="action" value="test">Stuur eerst een testmail naar mij</button></div>'
+    . '<div class="row"><label style="margin:0;display:flex;gap:.5rem;align-items:center;color:var(--paper)"><input type="checkbox" name="zeker" value="1" style="width:auto"> Ik weet het zeker</label>'
+    . '<button name="action" value="send">Versturen</button></div></form>';
+
+// Verzonden mailings
+$ms = $db->query('SELECT m.*, (SELECT COUNT(*) FROM deliveries WHERE mailing_id=m.id AND ok=1) ok, (SELECT COUNT(*) FROM deliveries WHERE mailing_id=m.id AND ok=0) bad FROM mailings m ORDER BY id DESC LIMIT 20')->fetchAll();
+if ($ms) {
+    $html .= '<h2>Verzonden mailings</h2><table><tr><th>Datum</th><th>Onderwerp</th><th>Aan</th><th>Verstuurd</th><th></th></tr>';
+    foreach ($ms as $m) {
+        $html .= '<tr><td>' . h($m['created_at']) . '</td><td>' . h($m['subject']) . '</td><td>' . h($m['audience']) . '</td><td>' . $m['ok'] . ($m['bad'] ? ' (' . $m['bad'] . ' mislukt)' : '') . '</td><td>'
+              . ($m['bad'] ? '<form method="post">' . $csrf . '<input type="hidden" name="id" value="' . $m['id'] . '"><button class="small" name="action" value="resume">Opnieuw proberen</button></form>' : '')
+              . '</td></tr>';
+    }
+    $html .= '</table>';
+}
+
+// Lijst
+$html .= '<h2>Aanmeldingen</h2><table><tr><th>E-mail</th><th>Naam</th><th>Taal</th><th>Status</th><th>Sinds</th><th></th></tr>';
+$labels = ['confirmed' => 'op de lijst', 'pending' => 'niet bevestigd', 'unsubscribed' => 'afgemeld'];
+foreach ($db->query('SELECT * FROM subscribers ORDER BY created_at DESC') as $s) {
+    $html .= '<tr class="status-' . $s['status'] . '"><td>' . h($s['email']) . '</td><td>' . h($s['name']) . '</td><td>' . $s['lang'] . '</td><td>'
+          . $labels[$s['status']] . ($s['source'] === 'import' ? ' (import)' : '') . '</td><td>' . h(substr($s['created_at'], 0, 10)) . '</td><td>'
+          . '<form method="post" style="display:flex;gap:.3rem">' . $csrf . '<input type="hidden" name="id" value="' . $s['id'] . '">'
+          . ($s['status'] !== 'unsubscribed' ? '<button class="small" name="action" value="unsub">Afmelden</button>' : '')
+          . '<button class="small" name="action" value="delete" onclick="return confirm(\'Helemaal verwijderen?\')">Verwijderen</button></form></td></tr>';
+}
+$html .= '</table>';
+
+// Importeren
+$html .= '<h2>Adressen toevoegen</h2><form method="post">' . $csrf
+    . '<p class="note">Eén per regel, bijvoorbeeld <code>Sara Madou &lt;info@saramadou.nl&gt;</code>. Zet <code>[en]</code> achter Engelstaligen. '
+    . 'Alleen voor mensen die er zelf om gevraagd hebben: ze komen direct op de lijst, zonder bevestigingsmail.</p>'
+    . '<textarea name="lines" style="min-height:8rem"></textarea><div class="row"><button name="action" value="import">Toevoegen</button></div></form>';
+
+$html .= '<form method="post" style="margin-top:3rem">' . $csrf . '<button class="small" name="action" value="logout">Uitloggen</button></form>';
+
+page('Nieuwsbrief', $html);

@@ -1,0 +1,5 @@
+# lib.php is alleen voor de andere scripts, en databasebestanden horen hier nooit te staan.
+<FilesMatch "^(lib\.php|.*\.(sqlite|sqlite3|db))$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

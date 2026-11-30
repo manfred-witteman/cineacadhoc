@@ -223,6 +223,20 @@
   @media (min-width: 760px) { footer .wrap { grid-template-columns: repeat(3, 1fr); } }
   footer p { margin: 0; font-size: 1rem; }
   footer strong { color: var(--tube); font-family: var(--display); font-stretch: condensed; font-size: 1.3rem; font-weight: 600; }
+
+  /* aanmelden voor het programma */
+  .signup { margin-top: 2.5rem; max-width: 46rem; }
+  .signup-fields { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: flex-end; }
+  .signup-fields[hidden] { display: none; }
+  .signup label { flex: 1 1 14rem; display: flex; flex-direction: column; gap: .3rem; }
+  .signup label span { color: var(--sepia); font-size: .9rem; }
+  .signup label i { font-style: normal; opacity: .75; }
+  .signup input { font: inherit; padding: .7rem .8rem; background: var(--ink); color: var(--paper); border: 1px solid var(--umber); border-radius: 0; }
+  .signup input:focus { outline: none; border-color: var(--glow); }
+  .signup .button { margin-top: 0; background: transparent; cursor: pointer; }
+  .signup-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .signup-note { color: var(--sepia); font-size: .9rem; margin: .9rem 0 0; }
+  .signup-msg { color: var(--tube); margin: .6rem 0 0; min-height: 1.6em; }
 </style>
 </head>
 <body>
@@ -380,13 +394,6 @@
       <h2>Programme</h2>
       <div class="board">
         <article>
-          <time datetime="2026-12-17">Thursday 17 December</time>
-          <div>
-            <h3>Tarkovsky: Andrei Rublev</h3>
-            <p>An icon painter in medieval Russia who, in a world full of violence, keeps asking what art is still for. Afterwards we talk with filmmaker Vladlena Sandu, for whom Tarkovsky was the reason to start making films herself. The film runs just over three hours.</p>
-          </div>
-        </article>
-        <article>
           <time datetime="2026-12-19">Saturday 19 December</time>
           <div>
             <h3>Christmas market</h3>
@@ -394,26 +401,24 @@
           </div>
         </article>
         <article>
-          <time datetime="2026-12-27">Sunday 27 December</time>
-          <div>
-            <h3>The day of the sad film</h3>
-            <p>Nobody in this city cries in public any more. Irony is safer. Between Christmas and New Year we do it anyway: three films about loss, love and dignity, from 1942, 1980 and 2017. Sad is not weak.</p>
-            <ul class="day">
-              <li><span>13.00</span> <b>Bambi</b> (1942). Children’s matinee. For many children, their first grief in a cinema. Parents may cry along.</li>
-              <li><span>16.00</span> <b>The Elephant Man</b> (David Lynch, 1980). A man put on display as a curiosity, and the question of who is really looking at whom.</li>
-              <li><span>20.00</span> <b>A Ghost Story</b> (David Lowery, 2017). A ghost stays in his house while time moves on and others move in. In a building that has been a restaurant, a club and a casino, that does not feel like fiction.</li>
-            </ul>
-          </div>
-        </article>
-        <article>
           <span class="meta">Early 2027</span>
           <div>
-            <h3>In the works</h3>
-            <p>Evenings about the things you can’t let go of. Things that make you angry, and that is exactly why you want to understand them. Titles and dates to follow.</p>
+            <h3>The film programme</h3>
+            <p>In the new year we start showing films. Evenings about the things you can’t let go of: things that make you angry, and that is exactly why you want to understand them. We will announce the programme soon. Sign up below and you will be the first to know.</p>
           </div>
         </article>
       </div>
-      <a class="button" href="mailto:manfred@cineac.amsterdam?subject=Please%20keep%20me%20posted%20on%20the%20programme">Keep me posted</a>
+      <form class="signup" action="/nieuwsbrief/aanmelden.php" method="post">
+        <input type="hidden" name="lang" value="en">
+        <div class="signup-fields">
+          <label><span>Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label><span>Name <i>(optional)</i></span><input type="text" name="naam" autocomplete="name"></label>
+          <div class="signup-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+          <button class="button" type="submit">Keep me posted</button>
+        </div>
+        <p class="signup-note">We only use your address for the Cineac programme. You will first get an email to confirm, and you can unsubscribe at any time.</p>
+        <p class="signup-msg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -499,5 +504,20 @@
   </div>
 </footer>
 
+<script>
+  // Aanmelden zonder de pagina te verlaten. Zonder JavaScript werkt het formulier ook, dan krijg je een aparte pagina.
+  document.querySelectorAll('form.signup').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = form.querySelector('.signup-msg'), btn = form.querySelector('button');
+      btn.disabled = true;
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { msg.textContent = d.message; if (d.ok) form.querySelector('.signup-fields').hidden = true; })
+        .catch(function () { form.submit(); })
+        .finally(function () { btn.disabled = false; });
+    });
+  });
+</script>
 </body>
 </html>
