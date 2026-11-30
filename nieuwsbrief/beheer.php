@@ -95,9 +95,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($subject === '' || $body === '') { flash('Onderwerp en tekst zijn allebei nodig.'); back(); }
 
         if ($action === 'test') {
-            $fake = ['name' => 'Manfred', 'lang' => $aud === 'en' ? 'en' : 'nl', 'token' => 'test', 'email' => NB_ADMIN_EMAIL];
-            $ok = nb_mail(NB_ADMIN_EMAIL, '[TEST] ' . personalise($subject, $fake), personalise($body, $fake) . mailing_footer($fake));
-            flash($ok ? 'Testmail verstuurd naar ' . NB_ADMIN_EMAIL . '.' : 'Testmail kon niet worden verstuurd.');
+            $to = trim($_POST['test_to'] ?? '') ?: NB_ADMIN_EMAIL;
+            if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { flash('Dat testadres klopt niet.'); back(); }
+            $_SESSION['test_to'] = $to;
+            // Geen [TEST] in het onderwerp als het naar een spamtester gaat: die moet de echte mail zien.
+            $prefix = $to === NB_ADMIN_EMAIL ? '[TEST] ' : '';
+            $fake = ['name' => 'Manfred', 'lang' => $aud === 'en' ? 'en' : 'nl', 'token' => 'test', 'email' => $to];
+            $ok = nb_mail($to, $prefix . personalise($subject, $fake), personalise($body, $fake) . mailing_footer($fake), unsubscribe_headers($fake));
+            flash($ok ? 'Testmail verstuurd naar ' . $to . '.' : 'Testmail kon niet worden verstuurd.');
             back();
         }
 
@@ -170,6 +175,15 @@ $html .= "<p><b>{$c['confirmed']}</b> op de lijst ({$c['nl']} Nederlands, {$c['e
        . "{$c['pending']} nog niet bevestigd, {$c['unsubscribed']} afgemeld. "
        . '<a href="?export=csv">Download als CSV</a></p>';
 
+// Aanmeldingen die na twee dagen nog niet bevestigd zijn: vaak een teken dat de bevestigingsmail in de spam belandt.
+$stale = (int)$db->query("SELECT COUNT(*) FROM subscribers WHERE status='pending' AND created_at < '" . date('Y-m-d H:i:s', time() - 2 * 86400) . "'")->fetchColumn();
+$recent = (int)$db->query("SELECT COUNT(*) FROM subscribers WHERE source='site' AND created_at >= '" . date('Y-m-d H:i:s', time() - 30 * 86400) . "'")->fetchColumn();
+if ($stale > 0) {
+    $html .= '<p class="flash">Let op: ' . $stale . ' aanmelding' . ($stale === 1 ? ' is' : 'en zijn') . ' al meer dan twee dagen niet bevestigd'
+           . ($recent ? " (van de $recent aanmeldingen via de site in de afgelopen maand)" : '')
+           . '. Komt dat vaker voor, dan valt de bevestigingsmail waarschijnlijk in de spam.</p>';
+}
+
 // Mailing opstellen
 $d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'aud' => 'all'];
 $opt = fn($v, $l) => '<option value="' . $v . '"' . ($d['aud'] === $v ? ' selected' : '') . ">$l</option>";
@@ -180,7 +194,9 @@ $html .= '<h2>Mail versturen</h2><form method="post">' . $csrf
     . 'Een afmeldlink komt er vanzelf onder.</p>'
     . '<label for="audience">Aan</label><select id="audience" name="audience">'
     . $opt('all', "Iedereen ({$c['confirmed']})") . $opt('nl', "Alleen Nederlands ({$c['nl']})") . $opt('en', "Alleen Engels ({$c['en']})") . '</select>'
-    . '<div class="row"><button name="action" value="test">Stuur eerst een testmail naar mij</button></div>'
+    . '<label for="test_to">Testmail naar</label><div class="row" style="margin-top:0"><input id="test_to" name="test_to" type="email" style="flex:1 1 18rem;width:auto" value="' . h($_SESSION['test_to'] ?? NB_ADMIN_EMAIL) . '">'
+    . '<button name="action" value="test">Stuur testmail</button></div>'
+    . '<p class="note">Bijvoorbeeld je eigen Gmail of Hotmail, om te zien of hij in de spam valt, of het adres van <a href="https://www.mail-tester.com" target="_blank" rel="noopener">mail-tester.com</a> voor een cijfer.</p>'
     . '<div class="row"><label style="margin:0;display:flex;gap:.5rem;align-items:center;color:var(--paper)"><input type="checkbox" name="zeker" value="1" style="width:auto"> Ik weet het zeker</label>'
     . '<button name="action" value="send">Versturen</button></div></form>';
 
