@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3e4c4">
+  <meta name="description" content="Vertel Cineac over je idee voor een activiteit, bijeenkomst, workshop, presentatie of samenwerking.">
+  <title>Ruimteaanvraag · Cineac</title>
+  <link rel="icon" href="https://events.cineac.amsterdam/api/site-icon">
+  <link rel="stylesheet" href="aanvraag.css?v=4e130c74">
+</head>
+<body>
+  <div class="band" aria-hidden="true"></div>
+  <main class="page">
+    <a class="back" href="https://cineac.amsterdam">← Cineac Amsterdam</a>
+    <p class="kicker">CINEAC · RUIMTEAANVRAAG</p>
+    <h1>Wat wil je<br><em>hier maken?</em></h1>
+    <div class="intro">
+      <p>Wat leuk dat je interesse hebt in CINEAC!</p>
+      <p>CINEAC is een creatieve en culturele ruimte in een historisch gebouw in Amsterdam. We brengen verschillende werelden samen op het gebied van kunst, muziek, vintage, design, workshops, ontmoetingen en nieuwe ideeën.</p>
+      <p>Heb je een idee voor een activiteit, bijeenkomst, workshop, presentatie of samenwerking? Vertel ons er hieronder kort iets over.</p>
+      <p>Met dit formulier krijgen we een eerste indruk van je plannen en bekijken we samen of er mogelijkheden zijn.</p>
+      <p>Dit formulier is een eerste aanvraag en geen definitieve reservering. Na ontvangst nemen we contact met je op om de mogelijkheden, praktische zaken en eventuele kosten te bespreken.</p>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+    <form id="application">
+      <section><h2>Over jou</h2>
+        <div class="grid">
+          <label>Je naam <span class="optional">(contactpersoon)</span><input name="contactName" autocomplete="name" maxlength="120" required></label>
+          <label>E-mailadres <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>Telefoonnummer <span class="optional">(optioneel)</span><input name="phone" type="tel" autocomplete="tel" maxlength="80"></label>
+          <label>Naam van je organisatie, collectief of initiatief <span class="optional">(optioneel)</span><input name="organization" maxlength="200"></label>
+        </div>
+      </section>
+      <section><h2>Je idee</h2>
+        <label>Wat zou je bij CINEAC willen organiseren?<input name="activityTitle" maxlength="200" required></label>
+        <label>Vertel kort over je idee. Wat voor activiteit is het en wat wil je ermee bereiken?<textarea name="description" rows="4" maxlength="5000" required></textarea></label>
+        <fieldset><legend>Voor wie is je activiteit bedoeld?</legend>
+          <label class="choice"><input type="checkbox" name="audience" value="Algemeen publiek"> Algemeen publiek</label>
+          <label class="choice"><input type="checkbox" name="audience" value="Een specifieke community of doelgroep"> Een specifieke community of doelgroep</label>
+          <label class="choice"><input type="checkbox" name="audience" value="Creatieven, kunstenaars of makers"> Creatieven, kunstenaars of makers</label>
+          <label class="choice"><input type="checkbox" name="audience" value="Buurtbewoners"> Buurtbewoners</label>
+          <label class="choice"><input type="checkbox" name="audience" value="Klanten of relaties"> Klanten of relaties</label>
+          <label class="choice"><input type="checkbox" name="audience" value="Genodigden (besloten bijeenkomst)"> Genodigden (besloten bijeenkomst)</label>
+          <label class="choice"><input type="checkbox" name="audience" value="Deelnemers die zich vooraf aanmelden"> Deelnemers die zich vooraf aanmelden</label>
+          <label>Anders <input name="audienceOther" maxlength="240"></label>
+        </fieldset>
+      </section>
+      <section><h2>Wanneer en met wie?</h2>
+        <label>Wanneer zou je de activiteit willen organiseren?<small>Noem je gewenste datum of periode. Ben je flexibel, of zijn er andere data mogelijk?</small><textarea name="when" rows="3" maxlength="2000"></textarea></label>
+        <label>Hoe laat wil je gebruikmaken van CINEAC?<small>Geef aan hoe laat je wilt beginnen, hoe laat de activiteit eindigt en hoeveel tijd je nodig hebt voor opbouw en afbouw.</small><textarea name="schedule" rows="3" maxlength="2000"></textarea></label>
+        <fieldset><legend>Hoeveel mensen verwacht je in totaal, inclusief organisatoren en medewerkers?</legend>
+          <label class="choice"><input type="radio" name="attendance" value="1–10 personen"> 1–10 personen</label>
+          <label class="choice"><input type="radio" name="attendance" value="11–20 personen"> 11–20 personen</label>
+          <label class="choice"><input type="radio" name="attendance" value="21–30 personen"> 21–30 personen</label>
+          <label class="choice"><input type="radio" name="attendance" value="31–40 personen"> 31–40 personen</label>
+          <label class="choice"><input type="radio" name="attendance" value="41–50 personen"> 41–50 personen</label>
+          <label class="choice"><input type="radio" name="attendance" value="Meer dan 50 personen"> Meer dan 50 personen</label>
+          <label class="choice"><input type="radio" name="attendance" value="Nog niet bekend"> Nog niet bekend</label>
+        </fieldset>
+        <fieldset><legend>Wat voor samenwerking zoek je met CINEAC?</legend>
+          <label class="choice"><input type="radio" name="cooperation" value="Ik wil zelfstandig gebruikmaken van de ruimte"> Ik wil zelfstandig gebruikmaken van de ruimte</label>
+          <label class="choice"><input type="radio" name="cooperation" value="Ik wil graag samen met CINEAC een activiteit organiseren"> Ik wil graag samen met CINEAC een activiteit organiseren</label>
+          <label class="choice"><input type="radio" name="cooperation" value="Ik zoek een plek voor een terugkerende activiteit"> Ik zoek een plek voor een terugkerende activiteit</label>
+          <label class="choice"><input type="radio" name="cooperation" value="Ik wil graag een creatief of cultureel project ontwikkelen"> Ik wil graag een creatief of cultureel project ontwikkelen</label>
+          <label class="choice"><input type="radio" name="cooperation" value="Ik weet het nog niet en bespreek graag de mogelijkheden"> Ik weet het nog niet en bespreek graag de mogelijkheden</label>
+        </fieldset>
+      </section>
+      <section><h2>Toegang en bijdrage</h2>
+        <fieldset><legend>Is je activiteit openbaar of besloten?</legend>
+          <label class="choice"><input type="radio" name="access" value="Openbaar toegankelijk voor iedereen"> Openbaar toegankelijk voor iedereen</label>
+          <label class="choice"><input type="radio" name="access" value="Besloten, alleen op uitnodiging"> Besloten, alleen op uitnodiging</label>
+          <label class="choice"><input type="radio" name="access" value="Alleen toegankelijk na aanmelding of registratie"> Alleen toegankelijk na aanmelding of registratie</label>
+          <label class="choice"><input type="radio" name="access" value="Nog niet zeker"> Nog niet zeker</label>
+        </fieldset>
+        <fieldset><legend>Is er sprake van entreegeld of ticketverkoop?</legend>
+          <label class="choice"><input type="radio" name="ticket" value="Nee, de activiteit is gratis"> Nee, de activiteit is gratis</label>
+          <label class="choice"><input type="radio" name="ticket" value="Ja, er wordt entreegeld of een deelnamebijdrage gevraagd"> Ja, er wordt entreegeld of een deelnamebijdrage gevraagd</label>
+          <label class="choice"><input type="radio" name="ticket" value="Er wordt gewerkt met vrijwillige donaties"> Er wordt gewerkt met vrijwillige donaties</label>
+          <label class="choice"><input type="radio" name="ticket" value="Nog niet bekend"> Nog niet bekend</label>
+        </fieldset>
+        <label>Wat is de beoogde entreeprijs of deelnamebijdrage per persoon?<small>Vul het bedrag in euro's in (bijvoorbeeld €15). Is je activiteit gratis of is er geen ticketverkoop? Vul dan 0 in.</small><input name="price" inputmode="decimal" maxlength="80"></label>
+      </section>
+      <section><h2>Wat heb je nodig?</h2>
+        <fieldset><legend>Wat heb je van CINEAC nodig om jouw activiteit mogelijk te maken?</legend>
+          <label class="choice"><input type="checkbox" name="needs" value="Alleen gebruik van de ruimte"> Alleen gebruik van de ruimte</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Gebruik van meubels en inrichting"> Gebruik van meubels en inrichting</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Geluidsinstallatie, microfoon of andere techniek"> Geluidsinstallatie, microfoon of andere techniek</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Hulp bij opbouw en afbouw"> Hulp bij opbouw en afbouw</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Hulp bij organisatie of productie"> Hulp bij organisatie of productie</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Promotie via de kanalen van CINEAC"> Promotie via de kanalen van CINEAC</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Eten en/of drinken verzorgen"> Eten en/of drinken verzorgen</label>
+          <label class="choice"><input type="checkbox" name="needs" value="Mogelijkheid om zelf eten en drinken mee te nemen"> Mogelijkheid om zelf eten en drinken mee te nemen</label>
+          <label>Anders <input name="needsOther" maxlength="500"></label>
+        </fieldset>
+        <fieldset><legend>Wil je tijdens de activiteit zelf eten of drinken aanbieden of verkopen?</legend>
+          <p class="hint">Dit bespreken we altijd vooraf. Mogelijkheden zijn afhankelijk van de geldende gebruiksvoorwaarden en eventuele benodigde toestemmingen.</p>
+          <label class="choice"><input type="radio" name="foodDrink" value="Nee"> Nee</label>
+          <label class="choice"><input type="radio" name="foodDrink" value="Ja, gratis aanbieden"> Ja, gratis aanbieden</label>
+          <label class="choice"><input type="radio" name="foodDrink" value="Ja, tegen betaling verkopen"> Ja, tegen betaling verkopen</label>
+          <label class="choice"><input type="radio" name="foodDrink" value="Misschien, dat bespreek ik graag"> Misschien, dat bespreek ik graag</label>
+        </fieldset>
+        <label>Is er nog iets anders dat we moeten weten over jouw idee of aanvraag?<textarea name="extra" rows="4" maxlength="5000"></textarea></label>
+      </section>
+      <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="confirm"><input type="checkbox" name="acknowledgement" required><span>Ik begrijp dat dit een eerste aanvraag is en dat mijn reservering pas definitief is na schriftelijke bevestiging door CINEAC.</span></label>
+      <p class="hint">Je gegevens worden gebruikt om je aanvraag te behandelen en hierover contact met je op te nemen.</p>
+      <button class="submit" type="submit">Verstuur je aanvraag <span>↗</span></button>
+    </form>
+    <footer>CINEAC · AMSTERDAM</footer>
+  </main>
+  <script src="aanvraag.js?v=fd39ff22" defer></script>
+</body>
+</html>
