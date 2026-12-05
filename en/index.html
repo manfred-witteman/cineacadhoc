@@ -16,6 +16,8 @@
     --paper: #EFE5D2;      /* vergeeld fotopapier */
     --tube: #FFF3DC;       /* de kern van een neonbuis */
     --glow: #E8B979;       /* de gloed eromheen */
+    --neon: #FF8A66;       /* de kern van een rode neonbuis */
+    --neon-glow: #FF2A10;  /* de rode gloed eromheen */
     --frame: min(1160px, 100% - 2.5rem);
     --display: "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
     --text: "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
@@ -86,6 +88,13 @@
   .top a { text-decoration: none; color: var(--paper); opacity: .8; }
   .top a:hover { opacity: 1; }
   .top nav { display: flex; gap: 1.6rem; flex-wrap: wrap; }
+  /* Op een smal scherm wikkelt het menu zich over drie regels. Het staat dan
+     niet meer boven het lichtbord maar erover heen, dus loopt het daar mee in
+     de gewone tekst in plaats van er los overheen te zweven. */
+  @media (max-width: 760px) {
+    .top { position: static; font-size: 1.05rem; gap: .5rem 1.2rem; padding-top: 1.4rem; }
+    .top nav { gap: .5rem 1.1rem; }
+  }
 
   /* ---------- de nacht ---------- */
   .night {
@@ -95,14 +104,14 @@
     align-content: end;
     padding-block: 5rem 4rem;
     background:
-      radial-gradient(60% 55% at 50% 30%, rgba(232,185,121,.16), transparent 70%),
+      radial-gradient(60% 55% at 50% 30%, rgba(255,42,16,.15), transparent 70%),
       radial-gradient(120% 90% at 50% 120%, #000 30%, transparent 70%),
       var(--ink);
     overflow: hidden;
   }
   .sign { width: min(1100px, 100%); margin: 0 auto; display: block; height: auto; }
-  .sign .tube { fill: none; stroke: var(--tube); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-  .sign .halo { fill: none; stroke: var(--glow); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: .55; filter: url(#bloom); }
+  .sign .tube { fill: none; stroke: var(--neon); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .sign .halo { fill: none; stroke: var(--neon-glow); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: .6; filter: url(#bloom); }
   .sign .steel { fill: none; stroke: #3A2F24; stroke-width: 3; }
   .sign .steel-lit { fill: none; stroke: #6B5640; stroke-width: 2.5; }
   .sign text { font-family: var(--display); font-stretch: condensed; font-weight: 500; letter-spacing: 4px; }
@@ -251,6 +260,7 @@
     <a href="#gebouw">The building</a>
     <a href="#meedoen">Get involved</a>
     <a href="#contact">Contact</a>
+    <a href="../aanvraag/">Make a request</a>
     <a href="../" lang="nl" hreflang="nl">Nederlands</a>
   </nav>
 </header>
@@ -313,7 +323,7 @@
       <g class="lamp canopy">
         <path class="halo" d="M200 600 L930 600 Q990 600 990 655"/>
         <path class="tube" d="M200 600 L930 600 Q990 600 990 655"/>
-        <text x="560" y="588" text-anchor="middle" font-size="30" fill="#FFF3DC" style="filter:drop-shadow(0 0 6px #E8B979)">ACTUALITEITENTHEATER</text>
+        <text x="560" y="588" text-anchor="middle" font-size="30" fill="#FF8A66" style="filter:drop-shadow(0 0 7px #FF2A10)">ACTUALITEITENTHEATER</text>
       </g>
     </svg>
 
