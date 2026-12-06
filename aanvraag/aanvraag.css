@@ -1,2 +1,238 @@
-:root{--paper:#f3e4c4;--cream:#fffaf0;--ink:#17120e;--red:#c9402a;--gold:#f2b93f;--teal:#4f9c93;--muted:#6d6255;--line:rgba(23,18,14,.25)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Helvetica Neue",Arial,sans-serif;background-image:radial-gradient(rgba(75,54,27,.12) .6px,transparent .7px);background-size:4px 4px}.band{height:14px;background:linear-gradient(100deg,var(--red) 0 46%,var(--gold) 46% 72%,var(--teal) 72%);border-bottom:2px solid var(--ink)}.page{max-width:780px;margin:auto;padding:28px 20px 70px}.back{color:inherit;text-decoration:none;font-weight:700}.kicker{margin:38px 0 10px;font-size:12px;font-weight:900;letter-spacing:.16em}.page h1{font-family:"Franklin Gothic Heavy","Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:-.04em;font-size:clamp(48px,10vw,88px);line-height:.9;margin:0 0 26px}.page h1 em{color:var(--red);font-style:italic}.intro{max-width:680px;margin-bottom:35px}.intro p{margin:0 0 13px}.page section{margin:28px 0;padding:24px;background:var(--cream);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 rgba(23,18,14,.12)}.page h2{margin:0 0 20px;font:bold 24px/1.1 "Arial Black",Arial,sans-serif;text-transform:uppercase}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.page label:not(.choice):not(.confirm){display:block;font-weight:700;margin:0 0 18px}.page input:not([type=checkbox]):not([type=radio]),.page textarea{display:block;width:100%;margin-top:7px;border:1.5px solid var(--ink);border-radius:7px;padding:12px;background:#fff;font:inherit;color:var(--ink)}.page textarea{resize:vertical}.page input:focus,.page textarea:focus{outline:3px solid rgba(201,64,42,.35);outline-offset:1px}.page small,.hint{display:block;color:var(--muted);font-size:14px;font-weight:400}.page fieldset{margin:0 0 21px;padding:0;border:0}.page legend{font-weight:800;margin-bottom:8px}.choice{display:flex;align-items:flex-start;gap:9px;margin:8px 0;line-height:1.35}.choice input,.confirm input{width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:var(--red)}.optional{font-size:14px;color:var(--muted);font-weight:400}.confirm{display:flex;gap:12px;align-items:flex-start;margin:22px 4px 12px;font-weight:700}.trap{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}.submit{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:18px;padding:16px 20px;border:2px solid var(--ink);border-radius:10px;background:var(--red);color:white;font:900 15px/1 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.submit:hover{background:#a62f1e}.submit:disabled{opacity:.6;cursor:wait}.status{padding:14px 16px;background:var(--cream);border:2px solid var(--teal);border-radius:10px;font-weight:700}.status[data-error="true"]{border-color:var(--red);color:#8d2a1b}footer{margin-top:48px;padding-top:16px;border-top:2px solid var(--ink);font-size:12px;font-weight:900;letter-spacing:.12em}@media(max-width:600px){.page{padding:22px 14px 48px}.grid{grid-template-columns:1fr}.page section{padding:18px}.page h2{font-size:20px}}
+/* ===========================================================================
+   Het aanvraagformulier. Zelfde rol, één beeld: een titelkaart.
+
+   Een formulier van deze lengte vul je makkelijker op een lichte grond, dus
+   staat deze pagina op de kaart-toon. Verder gelden de tokens van stijl.css:
+   geen afwijkende kleuren, geen ronde hoeken, geen eigen letter.
+   =========================================================================== */
+
+.aanvraag__in {
+  padding-block: 108px var(--rit-normaal);
+}
+.page {
+  width: min(760px, 100%);
+}
+.aanvraag__terug {
+  margin-bottom: calc(var(--u) * 4);
+}
+.kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.page h1.titel {
+  margin: calc(var(--u) * 2) 0 calc(var(--u) * 5);
+}
+.page h1 em {
+  font-style: normal;
+  color: var(--mute);
+}
+.intro {
+  max-width: 62ch;
+}
+.intro p + p {
+  margin-top: calc(var(--u) * 2);
+}
+
+/* Elke vraagblok is een beeld in het klein: een lijn erboven, geen doos. */
+.page form {
+  margin-top: calc(var(--u) * 6);
+}
+.page form > section {
+  margin-top: calc(var(--u) * 7);
+  padding-top: calc(var(--u) * 3);
+  border-top: 1px solid var(--fg);
+  overflow: visible;
+}
+.page h2 {
+  font-family: var(--display);
+  font-size: var(--t-l);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.014em;
+  text-transform: uppercase;
+  margin: 0 0 calc(var(--u) * 4);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 calc(var(--gutter) * 1.5);
+}
+
+/* Velden: alleen een onderlijn, net als bij het aanmelden op de nieuwsbrief. */
+.page label:not(.choice):not(.confirm):not(.trap) {
+  display: block;
+  margin: 0 0 calc(var(--u) * 3.5);
+  font-size: var(--t-body);
+  line-height: 1.4;
+  color: var(--fg);
+  max-width: 58ch;
+}
+.page input:not([type='checkbox']):not([type='radio']),
+.page textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.5em;
+  padding: 0.65em 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--text);
+  font-size: var(--t-m);
+  letter-spacing: normal;
+  text-transform: none;
+  min-height: 48px;
+}
+.page textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.page input:focus-visible,
+.page textarea:focus-visible {
+  border-bottom-color: var(--fg);
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+.page small,
+.hint {
+  display: block;
+  margin-top: 0.5em;
+  font-family: var(--text);
+  font-size: var(--t-s);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--mute);
+  max-width: 58ch;
+}
+.optional {
+  color: var(--mute);
+}
+
+.page fieldset {
+  margin: 0 0 calc(var(--u) * 4);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.page legend {
+  padding: 0;
+  font-size: var(--t-body);
+  line-height: 1.4;
+  color: var(--fg);
+  margin-bottom: 0.8em;
+  max-width: 58ch;
+}
+
+/* Keuzes: een vierkant vakje, want de rol heeft geen ronde hoeken. */
+.choice,
+.confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75em;
+  margin: 0;
+  padding: 0.5em 0;
+  min-height: 34px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.choice input,
+.confirm input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0.22em 0 0;
+  accent-color: var(--ink-card);
+  cursor: pointer;
+}
+.confirm {
+  margin-top: calc(var(--u) * 6);
+  padding-top: calc(var(--u) * 3);
+  border-top: 1px solid var(--line);
+  align-items: flex-start;
+}
+.trap {
+  position: absolute !important;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* De knop is dezelfde knop als overal: de sluiter vult hem. */
+.submit {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6em;
+  min-height: 54px;
+  margin-top: calc(var(--u) * 4);
+  padding: 0.95em 1.2em;
+  border: 1px solid var(--fg);
+  background: none;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .submit:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+}
+.submit:focus-visible,
+.submit:active {
+  background: var(--fg);
+  color: var(--bg);
+}
+.submit:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.status {
+  margin: calc(var(--u) * 4) 0 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 2.5);
+  border-left: 2px solid var(--fg);
+  background: rgb(10 10 10 / 0.04);
+  font-size: var(--t-m);
+}
+.status[hidden] {
+  display: none;
+}
+.status[data-error='true'] {
+  border-left-color: var(--neon);
+}
+
+@media (max-width: 760px) {
+  .aanvraag__in {
+    padding-top: 92px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Met een duim aantikken vraagt meer ruimte dan met een muis aanwijzen. */
+  .choice,
+  .confirm {
+    min-height: 44px;
+  }
+  .choice input,
+  .confirm input {
+    width: 20px;
+    height: 20px;
+  }
+}

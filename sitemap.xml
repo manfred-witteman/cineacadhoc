@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.cineac.amsterdam/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cineac.amsterdam/en/"/>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.cineac.amsterdam/en/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cineac.amsterdam/en/"/>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.cineac.amsterdam/kerstmarkt/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/kerstmarkt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cineac.amsterdam/en/winter-market/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.cineac.amsterdam/en/winter-market/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/kerstmarkt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.cineac.amsterdam/en/winter-market/"/>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.cineac.amsterdam/aanvraag/</loc>
+    <priority>0.6</priority>
+  </url>
+</urlset>

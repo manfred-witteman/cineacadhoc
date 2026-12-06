@@ -3,275 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cineac Amsterdam – the news theatre on Reguliersbreestraat</title>
-<meta name="description" content="Jan Duiker's newsreel theatre from 1934, Reguliersbreestraat 31, across from Tuschinski. Fifty seats, films about what is happening now, and a conversation afterwards.">
+<title>Cineac Amsterdam – the newsreel theatre on Reguliersbreestraat</title>
+<meta name="description" content="Jan Duiker’s 1934 newsreel theatre at Reguliersbreestraat 31, across from Tuschinski. Fifty seats, films about what is happening now, and a conversation afterwards.">
+<meta name="theme-color" content="#080808">
+<link rel="canonical" href="https://www.cineac.amsterdam/en/">
 <link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/">
 <link rel="alternate" hreflang="en" href="https://www.cineac.amsterdam/en/">
-<style>
-  :root {
-    --ink: #120E0A;        /* warm nachtzwart */
-    --soot: #1E1812;       /* zwart met een vleug bruin */
-    --umber: #4A3A2A;      /* diepe sepia */
-    --sepia: #9C8261;      /* middentoon van een oude afdruk */
-    --paper: #EFE5D2;      /* vergeeld fotopapier */
-    --tube: #FFF3DC;       /* de kern van een neonbuis */
-    --glow: #E8B979;       /* de gloed eromheen */
-    --neon: #FF8A66;       /* de kern van een rode neonbuis */
-    --neon-glow: #FF2A10;  /* de rode gloed eromheen */
-    --frame: min(1160px, 100% - 2.5rem);
-    --display: "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
-    --text: "Futura", "Futura PT", "Jost", "Century Gothic", "Avenir Next", sans-serif;
+<link rel="alternate" hreflang="x-default" href="https://www.cineac.amsterdam/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="Cineac Amsterdam">
+<meta property="og:title" content="Cineac Amsterdam – the newsreel theatre on Reguliersbreestraat">
+<meta property="og:description" content="Fifty seats in Jan Duiker’s 1934 building. Films about what is happening now, and we talk about them afterwards.">
+<meta property="og:url" content="https://www.cineac.amsterdam/en/">
+<meta property="og:image" content="https://www.cineac.amsterdam/beeld/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Cineac sign in red neon against the night.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/beeld/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/stijl.css">
+<script>
+/* Voor de eerste schildering: mag er beweging zijn, en komen we van een andere
+   pagina van deze site? Dan staan de bladen van de sluiter al dicht. */
+(function () {
+  var h = document.documentElement;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  h.className += ' beweegt';
+  try {
+    if (sessionStorage.getItem('cineac:sluiter')) {
+      sessionStorage.removeItem('cineac:sluiter');
+      h.className += ' komt-aan';
+    }
+  } catch (e) {}
+})();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MovieTheater",
+  "name": "Cineac",
+  "url": "https://www.cineac.amsterdam/en/",
+  "description": "Jan Duiker’s 1934 newsreel theatre. A cinema with fifty seats and a rehearsal room.",
+  "email": "manfred@cineac.amsterdam",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Reguliersbreestraat 31",
+    "postalCode": "1017 CM",
+    "addressLocality": "Amsterdam",
+    "addressCountry": "NL"
+  },
+  "maximumAttendeeCapacity": 50,
+  "event": {
+    "@type": "Event",
+    "name": "Vintage Winter Market",
+    "startDate": "2026-12-18T11:00+01:00",
+    "endDate": "2026-12-20T16:00+01:00",
+    "url": "https://www.cineac.amsterdam/en/winter-market/",
+    "isAccessibleForFree": true,
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "location": {
+      "@type": "Place",
+      "name": "Cineac",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Reguliersbreestraat 31",
+        "postalCode": "1017 CM",
+        "addressLocality": "Amsterdam",
+        "addressCountry": "NL"
+      }
+    }
   }
-
-  /* Futura staat op Macs en iPhones. Elders valt de site terug op Jost,
-     een vrije Futura-achtige letter: zet jost.woff2 in de map fonts/ naast deze pagina. */
-  @font-face {
-    font-family: "Jost";
-    src: url("../fonts/jost.woff2") format("woff2");
-    font-weight: 300 800;
-    font-display: swap;
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-  body {
-    margin: 0;
-    background: var(--ink);
-    color: var(--paper);
-    font-family: var(--text);
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* filmkorrel over alles, heel licht */
-  body::after {
-    content: "";
-    position: fixed; inset: -50%;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .32  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    opacity: .16;
-    mix-blend-mode: overlay;
-    z-index: 50;
-  }
-
-  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
-
-  .wrap { width: var(--frame); margin-inline: auto; }
-
-  h1, h2, h3, .top, .button, .meta, time, .years b {
-    font-family: var(--display);
-    font-stretch: condensed;
-  }
-  h2 {
-    font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem);
-    line-height: 1;
-    font-weight: 600;
-    letter-spacing: .01em;
-    margin: 0 0 2rem;
-    max-width: 16ch;
-  }
-  h3 { font-size: 1.5rem; font-weight: 600; line-height: 1.15; margin: 0 0 .4rem; letter-spacing: .01em; }
-  p { margin: 0 0 1.1rem; max-width: 60ch; }
-
-  /* ---------- kop ---------- */
-  .top {
-    position: absolute; left: 0; right: 0; top: 0; z-index: 5;
-    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem;
-    width: var(--frame); margin-inline: auto; padding-top: 1.25rem;
-    font-size: 1.15rem;
-  }
-  .top a { text-decoration: none; color: var(--paper); opacity: .8; }
-  .top a:hover { opacity: 1; }
-  .top nav { display: flex; gap: 1.6rem; flex-wrap: wrap; }
-  /* Op een smal scherm wikkelt het menu zich over drie regels. Het staat dan
-     niet meer boven het lichtbord maar erover heen, dus loopt het daar mee in
-     de gewone tekst in plaats van er los overheen te zweven. */
-  @media (max-width: 760px) {
-    .top { position: static; font-size: 1.05rem; gap: .5rem 1.2rem; padding-top: 1.4rem; }
-    .top nav { gap: .5rem 1.1rem; }
-  }
-
-  /* ---------- de nacht ---------- */
-  .night {
-    position: relative;
-    min-height: 100svh;
-    display: grid;
-    align-content: end;
-    padding-block: 5rem 4rem;
-    background:
-      radial-gradient(60% 55% at 50% 30%, rgba(255,42,16,.15), transparent 70%),
-      radial-gradient(120% 90% at 50% 120%, #000 30%, transparent 70%),
-      var(--ink);
-    overflow: hidden;
-  }
-  .sign { width: min(1100px, 100%); margin: 0 auto; display: block; height: auto; }
-  .sign .tube { fill: none; stroke: var(--neon); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-  .sign .halo { fill: none; stroke: var(--neon-glow); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: .6; filter: url(#bloom); }
-  .sign .steel { fill: none; stroke: #3A2F24; stroke-width: 3; }
-  .sign .steel-lit { fill: none; stroke: #6B5640; stroke-width: 2.5; }
-  .sign text { font-family: var(--display); font-stretch: condensed; font-weight: 500; letter-spacing: 4px; }
-
-  /* één moment: het bord springt aan */
-  .lamp { opacity: 0; animation: ignite 1.8s steps(1, end) forwards; }
-  .lamp.l2 { animation-delay: .35s; } .lamp.l3 { animation-delay: .55s; }
-  .lamp.l4 { animation-delay: .8s; }  .lamp.l5 { animation-delay: 1s; }
-  .lamp.l6 { animation-delay: 1.15s; } .lamp.blade { animation-delay: 1.6s; }
-  .lamp.canopy { animation-delay: 2s; }
-  @keyframes ignite {
-    0% { opacity: 0; } 8% { opacity: .9; } 12% { opacity: .1; } 20% { opacity: 1; }
-    26% { opacity: .35; } 34% { opacity: 1; } 100% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: reduce) { .lamp { animation: none; opacity: 1; } }
-
-  .night .intro {
-    display: grid; gap: 1.5rem;
-    margin-top: 2.5rem;
-  }
-  @media (min-width: 900px) { .night .intro { grid-template-columns: 7fr 5fr; gap: 4rem; align-items: end; } }
-  .night h1 {
-    margin: 0;
-    font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem);
-    line-height: .98;
-    font-weight: 600;
-    color: var(--tube);
-    max-width: 15ch;
-  }
-  .night .intro p { color: #CDBFA6; margin: 0; }
-  .button {
-    display: inline-block; margin-top: 1.5rem;
-    padding: .75rem 1.3rem .7rem;
-    border: 1px solid var(--glow);
-    color: var(--tube);
-    text-decoration: none;
-    font-size: 1.15rem; letter-spacing: .03em;
-  }
-  .button:hover { background: rgba(232,185,121,.14); }
-
-  /* ---------- papier ---------- */
-  .print {
-    background: var(--paper);
-    color: var(--soot);
-    background-image: radial-gradient(130% 90% at 50% 40%, transparent 55%, rgba(74,58,42,.22));
-  }
-  .print a { color: var(--umber); }
-  section { padding-block: 6.5rem; }
-
-  /* manifest */
-  .manifest h2 { color: var(--tube); max-width: 14ch; font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.4rem); line-height: .95; }
-  .manifest .lead { font-size: clamp(1.3rem, 1.1rem + .7vw, 1.65rem); line-height: 1.45; color: var(--paper); max-width: 30ch; }
-  .manifest p { color: #CDBFA6; }
-  .manifest .voice { align-self: end; }
-  .manifest .voice p { font-size: 1.3rem; line-height: 1.5; color: var(--glow); font-style: italic; max-width: 30ch; margin-bottom: 1.6rem; }
-
-  /* doorlopend */
-  .split { display: grid; gap: 3rem; }
-  @media (min-width: 900px) { .split { grid-template-columns: 5fr 6fr; gap: 5rem; } }
-
-  .reel { margin-top: 2.5rem; }
-  .reel svg { width: 100%; height: auto; display: block; }
-  .reel figcaption { font-size: .95rem; color: var(--umber); margin-top: .75rem; max-width: none; }
-
-  .promises { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; }
-  .promises li { padding-top: 1rem; border-top: 1px solid rgba(74,58,42,.35); }
-  .promises p { margin: 0; }
-
-  /* programma, als een lichtbak */
-  .bill { background: var(--soot); }
-  .bill h2 { color: var(--tube); }
-  .board { border-top: 1px solid var(--umber); }
-  .board article {
-    display: grid; gap: .4rem 2.5rem;
-    padding-block: 2rem;
-    border-bottom: 1px solid var(--umber);
-  }
-  @media (min-width: 760px) { .board article { grid-template-columns: 15rem 1fr; } }
-  .board time, .board .meta { font-size: 1.5rem; color: var(--glow); line-height: 1.2; }
-  .board .meta { color: var(--sepia); }
-  .board p { color: #CDBFA6; margin: 0; }
-  .bill .button { margin-top: 2.5rem; }
-  .board .day { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: .9rem; }
-  .board .day li { color: #CDBFA6; max-width: 62ch; padding-left: 4.2rem; position: relative; }
-  .board .day span { position: absolute; left: 0; font-family: var(--display); font-stretch: condensed; color: var(--glow); font-size: 1.15rem; }
-  .board .day b { color: var(--tube); font-weight: 600; }
-  .board .day + * { margin-top: 0; }
-  .board article p + .day { margin-top: 1rem; }
-  .board .meer { margin-top: 1.25rem; }
-  .board .meer a { color: var(--glow); }
-
-  /* het gebouw */
-  .plan svg { width: 100%; height: auto; display: block; }
-  .plan figcaption { font-size: .95rem; color: var(--umber); margin-top: .75rem; }
-  .plan .wall { fill: none; stroke: var(--soot); stroke-width: 3; }
-  .plan .thin { fill: none; stroke: var(--soot); stroke-width: 1.2; }
-  .plan .axis { stroke: var(--umber); stroke-width: 1.2; stroke-dasharray: 6 6; }
-  .plan .seat { fill: none; stroke: var(--sepia); stroke-width: 1.4; }
-  .plan text { font-family: var(--display); font-stretch: condensed; font-size: 17px; fill: var(--umber); letter-spacing: .03em; }
-
-  .facts { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1.75rem; }
-  @media (min-width: 760px) { .facts { grid-template-columns: 1fr 1fr; gap: 2rem 3rem; } }
-  .facts li { border-left: 2px solid var(--sepia); padding-left: 1.1rem; }
-  .facts p { margin: 0; }
-
-  .years { list-style: none; margin: 4rem 0 0; padding: 0; border-top: 1px solid rgba(74,58,42,.35); }
-  .years li { display: grid; grid-template-columns: 6rem 1fr; gap: 1.5rem; padding-block: 1.1rem; border-bottom: 1px solid rgba(74,58,42,.35); }
-  .years b { font-size: 1.5rem; font-weight: 600; color: var(--umber); line-height: 1.3; }
-  .years p { margin: 0; }
-  .source { font-size: .95rem; color: var(--umber); margin-top: 2rem; }
-
-  /* meedoen */
-  .ways { display: grid; gap: 2.5rem; }
-  @media (min-width: 900px) { .ways { grid-template-columns: repeat(3, 1fr); gap: 3rem; } }
-  .ways p { color: #CDBFA6; }
-  .ways a { color: var(--tube); }
-
-  footer { border-top: 1px solid var(--umber); padding-block: 3rem 3.5rem; color: #CDBFA6; }
-  footer .wrap { display: grid; gap: 1.5rem; }
-  @media (min-width: 760px) { footer .wrap { grid-template-columns: repeat(3, 1fr); } }
-  footer p { margin: 0; font-size: 1rem; }
-  footer strong { color: var(--tube); font-family: var(--display); font-stretch: condensed; font-size: 1.3rem; font-weight: 600; }
-
-  /* aanmelden voor het programma */
-  .signup { margin-top: 2.5rem; max-width: 46rem; }
-  .signup-fields { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: flex-end; }
-  .signup-fields[hidden] { display: none; }
-  .signup label { flex: 1 1 14rem; display: flex; flex-direction: column; gap: .3rem; }
-  .signup label span { color: var(--sepia); font-size: .9rem; }
-  .signup label i { font-style: normal; opacity: .75; }
-  .signup input { font: inherit; padding: .7rem .8rem; background: var(--ink); color: var(--paper); border: 1px solid var(--umber); border-radius: 0; }
-  .signup input:focus { outline: none; border-color: var(--glow); }
-  .signup .button { margin-top: 0; background: transparent; cursor: pointer; }
-  .signup-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .signup-note { color: var(--sepia); font-size: .9rem; margin: .9rem 0 0; }
-  .signup-msg { color: var(--tube); margin: .6rem 0 0; min-height: 1.6em; }
-</style>
+}
+</script>
 </head>
 <body>
 
-<header class="top">
-  <a href="#">Cineac</a>
-  <nav aria-label="Main menu">
+<a class="skip" href="#hoofd">Skip to content</a>
+
+<!-- De sluiter tussen pagina's: twee bladen. -->
+<div id="sluiter" aria-hidden="true"><span></span><span></span></div>
+
+<!-- De filmrand. Keert om tegen het beeld dat erachter loopt. -->
+<div class="rand" aria-hidden="true">
+  <div class="rand__zij rand__zij--l">
+    <span class="rand__perf"></span>
+    <span class="rand__print rand__print--l">Cineac · Reguliersbreestraat 31 · Amsterdam</span>
+  </div>
+  <div class="rand__zij rand__zij--r">
+    <span class="rand__perf"></span>
+    <span class="rand__print rand__print--r">Frame <span class="rand__no">01</span> of 07 · non-stop</span>
+  </div>
+</div>
+
+<header class="kop">
+  <a class="merk" href="/en/" aria-label="Cineac, back to top">Cineac</a>
+  <div class="kop__midden">
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a href="#waarom">Why</a>
+      <a href="#programma">Programme</a>
+      <a href="#gebouw">The building</a>
+      <a href="#meedoen">Get involved</a>
+      <a href="/aanvraag/" lang="nl" hreflang="nl">Make a request</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <p class="kop__teller">Frame <b>01</b>/<i>07</i></p>
+  </div>
+  <div class="kop__rechts">
+    <a class="taal" href="/" lang="nl" hreflang="nl" aria-label="Nederlands">NL</a>
+    <button class="menu-knop" type="button" aria-expanded="false" aria-controls="menu">
+      <span></span><span class="verborgen">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Hoofdmenu">
     <a href="#waarom">Why</a>
     <a href="#programma">Programme</a>
     <a href="#gebouw">The building</a>
     <a href="#meedoen">Get involved</a>
+    <a href="/aanvraag/" lang="nl" hreflang="nl">Make a request</a>
     <a href="#contact">Contact</a>
-    <a href="../aanvraag/">Make a request</a>
-    <a href="../" lang="nl" hreflang="nl">Nederlands</a>
   </nav>
-</header>
+</div>
 
-<main>
-  <div class="night">
+<main id="hoofd">
+
+  <!-- 01 ================================================================= -->
+  <section class="poort" data-tone="gate">
+    <span class="korrel" aria-hidden="true"></span>
+
     <!-- Het lichtbord van Duiker bij nacht: neonbuizen op een stalen frame,
          het verticale bord haaks op de gevel en de gebogen luifel. -->
-    <svg class="sign" viewBox="0 0 1200 700" aria-hidden="true">
+    <svg class="bord poort__bord" viewBox="170 36 930 664" aria-hidden="true">
       <defs>
-        <filter id="bloom" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="bloei" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="7"/>
         </filter>
         <symbol id="C" overflow="visible"><path d="M88 30 Q82 0 48 0 Q8 0 8 80 Q8 160 48 160 Q82 160 88 130"/></symbol>
@@ -281,17 +150,16 @@
         <symbol id="A" overflow="visible"><path d="M8 160 L48 0 L88 160 M24 104 L72 104"/></symbol>
       </defs>
 
-      <!-- stalen frame: bovenrail, staven, onderrail -->
+      <!-- Het stalen frame onder de letters. Op de nachtfoto branden de staven
+           mee; het gebouwvolume eronder blijft donker. -->
       <g class="steel">
         <path d="M230 250 L930 250 Q975 250 975 295"/>
         <path d="M230 470 L930 470 Q975 470 975 515"/>
-        <path d="M262 250 V470 M342 250 V470 M422 250 V470 M502 250 V470 M582 250 V470 M662 250 V470 M742 250 V470 M822 250 V470 M902 250 V470"/>
         <path d="M230 250 V470"/>
-        <!-- het gebouwvolume, nauwelijks zichtbaar in het donker -->
         <path d="M200 470 V700 M200 560 L940 560 Q1010 560 1010 630 V700"/>
       </g>
+      <path class="staaf" d="M262 250 V470 M342 250 V470 M422 250 V470 M502 250 V470 M582 250 V470 M662 250 V470 M742 250 V470 M822 250 V470 M902 250 V470"/>
 
-      <!-- CINEAC op het dak -->
       <g transform="translate(246 60)">
         <g class="lamp l1"><use href="#C" class="halo"/><use href="#C" class="tube"/></g>
         <g class="lamp l2" transform="translate(118 0)"><use href="#I" class="halo"/><use href="#I" class="tube"/></g>
@@ -301,13 +169,12 @@
         <g class="lamp l6" transform="translate(590 0)"><use href="#C" class="halo"/><use href="#C" class="tube"/></g>
       </g>
 
-      <!-- de lichtlijnen onder de letters en langs het frame -->
-      <g class="lamp l6">
+      <!-- De lichtband onder de letters: wit. -->
+      <g class="lamp l6 wit">
         <path class="halo" d="M240 238 L930 238"/><path class="tube" d="M240 238 L930 238"/>
       </g>
 
-      <!-- verticaal bord, haaks op de gevel -->
-      <g class="lamp blade" transform="translate(1040 180)">
+      <g class="lamp blad" transform="translate(1040 180)">
         <rect x="-34" y="-14" width="68" height="470" rx="6" class="steel-lit"/>
         <g transform="scale(.42) translate(-48 0)">
           <use href="#C" class="halo"/><use href="#C" class="tube"/>
@@ -319,223 +186,296 @@
         </g>
       </g>
 
-      <!-- de gebogen luifel met lichtreclame -->
-      <g class="lamp canopy">
+      <!-- De luifel: een witte lichtband met de rode letters erop. -->
+      <g class="lamp luifel wit">
         <path class="halo" d="M200 600 L930 600 Q990 600 990 655"/>
         <path class="tube" d="M200 600 L930 600 Q990 600 990 655"/>
-        <text x="560" y="588" text-anchor="middle" font-size="30" fill="#FF8A66" style="filter:drop-shadow(0 0 7px #FF2A10)">ACTUALITEITENTHEATER</text>
+        <text x="560" y="588" text-anchor="middle" font-size="30">ACTUALITEITENTHEATER</text>
       </g>
     </svg>
 
-    <div class="wrap intro">
+    <div class="poort__copy">
       <div>
-        <h1>The Cineac is opening again.</h1>
-        <a class="button" href="#programma">Programme</a>
+        <p class="label" data-toon="op">Reguliersbreestraat 31, across from Tuschinski</p>
+        <h1 class="titel poort__titel" data-toon="regels">
+          <span>The Cineac</span><span>is opening</span><span>again.</span>
+        </h1>
       </div>
-      <p>The old newsreel theatre at Reguliersbreestraat 31, across from Tuschinski. Fifty seats. We show films about what is happening now, and afterwards we talk about them.</p>
+      <div class="poort__naast">
+        <p class="poort__intro" data-toon="op">Fifty seats in Jan Duiker’s newsreel theatre. We show films about what is happening now, and afterwards we talk about them.</p>
+        <a class="button" href="#programma">
+          <span class="vul" aria-hidden="true"></span>
+          <span class="door"><span>See the programme</span><span aria-hidden="true">See the programme</span></span>
+          <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+        </a>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <section class="bill manifest" id="waarom">
-    <div class="wrap">
-      <h2>Amsterdam has been tidied up.</h2>
-      <div class="split">
-        <div>
+  <!-- 02 ================================================================= -->
+  <section class="kaart" data-tone="card" id="waarom">
+    <span class="kier" aria-hidden="true"></span>
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap kaart__in">
+      <p class="label" data-toon="op">Why</p>
+      <h2 class="titel kaart__titel" data-toon="regels">
+        <span>Amsterdam has</span><span>been tidied up.</span>
+      </h2>
+      <div class="kaart__twee">
+        <div data-toon="op">
           <p class="lead">The art-house cinemas show what everyone already likes. Afterwards, nobody disagrees with anyone.</p>
           <p class="lead">Here you can. We show films that start arguments in the foyer.</p>
         </div>
-        <div class="voice">
+        <div class="kaart__stem body" data-toon="op">
           <p>We miss the Amsterdam of Reve and Wim T. Schippers. A donkey could still land a writer in court, a floor of peanut butter was art, and on Saturday night there was a happening at the Lieverdje.</p>
-          <p>We once wrote on a wall that you can’t live in bullshit (<span lang="nl">In gelul kun je niet wonen</span>). It still holds.</p>
+          <p>We once wrote on a wall that you can’t live in bullshit <span lang="nl">(In gelul kun je niet wonen)</span>. It still holds.</p>
           <p>Tarkovsky on Tuesday, a sing-along on Saturday.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="print">
-    <div class="wrap split">
-      <div>
-        <h2>Non-stop, from ten in the morning till midnight</h2>
+  <!-- 03 ================================================================= -->
+  <section class="doorlopend" data-tone="gate">
+    <span class="kier" aria-hidden="true"></span>
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap doorlopend__in">
+      <div class="doorlopend__kop">
+        <p class="label" data-toon="op">How it was, how it is</p>
+        <h2 class="titel doorlopend__titel" data-toon="regels">
+          <span>Non-stop,</span><span>from ten in the</span><span>morning till midnight.</span>
+        </h2>
+      </div>
+      <div class="doorlopend__copy body" data-toon="op">
         <p>From 1934 this was Amsterdam’s newsreel theatre. The programme lasted fifty minutes: newsreel, documentaries, cartoons. Then it started again, all day long. You walked in whenever you felt like it.</p>
         <p>We carry on from there. We show films about what is happening now, often before they reach the cinemas. When the film ends, the lights go up and we keep talking.</p>
-        <figure class="reel" aria-label="A day at the old Cineac: from 10:00 to 24:00, a new programme every fifty minutes">
-          <svg viewBox="0 0 560 70">
-            <g fill="none" stroke="#1E1812" stroke-width="1.2">
-              <rect x="0.6" y="12" width="558.8" height="34"/>
-            </g>
-            <!-- 14 uur = 840 minuten; 1 minuut = 0.6667 px; programma's van 50 minuten = 33.3 px -->
-            <g fill="#1E1812">
-              <rect x="2" y="16" width="31" height="26"/><rect x="36" y="16" width="31" height="26"/>
-              <rect x="69" y="16" width="31" height="26"/><rect x="102" y="16" width="31" height="26"/>
-              <rect x="136" y="16" width="31" height="26"/><rect x="169" y="16" width="31" height="26"/>
-              <rect x="202" y="16" width="31" height="26"/><rect x="236" y="16" width="31" height="26"/>
-              <rect x="269" y="16" width="31" height="26"/><rect x="302" y="16" width="31" height="26"/>
-              <rect x="336" y="16" width="31" height="26"/><rect x="369" y="16" width="31" height="26"/>
-              <rect x="402" y="16" width="31" height="26"/><rect x="436" y="16" width="31" height="26"/>
-              <rect x="469" y="16" width="31" height="26"/><rect x="502" y="16" width="31" height="26"/>
-              <rect x="536" y="16" width="22" height="26"/>
-            </g>
-            <g font-family="Futura, Futura PT, Jost, Century Gothic, sans-serif" font-size="12" fill="#4A3A2A">
-              <text x="0" y="62">10:00</text>
-              <text x="560" y="62" text-anchor="end">24:00</text>
-            </g>
-          </svg>
-          <figcaption>A day at the old Cineac: the same fifty-minute programme, seventeen times over.</figcaption>
-        </figure>
       </div>
-      <ul class="promises">
-        <li>
-          <h3>What’s on</h3>
+      <ul class="beloften">
+        <li data-toon="op">
+          <h3 class="kop3">What’s on</h3>
           <p>Films about Ukraine, Gaza, AI, the climate. Most come from festivals and aren’t showing anywhere else in the Netherlands yet.</p>
         </li>
-        <li>
-          <h3>Afterwards</h3>
+        <li data-toon="op">
+          <h3 class="kop3">Afterwards</h3>
           <p>With the filmmaker if they can make it, otherwise with someone who knows the subject. If you disagree, say so.</p>
         </li>
-        <li>
-          <h3>Fifty seats</h3>
+        <li data-toon="op">
+          <h3 class="kop3">Fifty seats</h3>
           <p>That’s all that fits. After a few evenings you know half the room. You don’t need to know anything about film to walk in.</p>
         </li>
       </ul>
+
+      <figure class="rol" data-toon="veeg">
+        <svg viewBox="0 0 560 78" role="img" aria-label="A day at the old Cineac: from ten in the morning till midnight, the same fifty-minute programme seventeen times over.">
+          <rect class="kader" x="0.5" y="12.5" width="559" height="34"/>
+          <g class="beeldje">
+            <rect x="2" y="16" width="31" height="26"/><rect x="36" y="16" width="31" height="26"/>
+            <rect x="69" y="16" width="31" height="26"/><rect x="102" y="16" width="31" height="26"/>
+            <rect x="136" y="16" width="31" height="26"/><rect x="169" y="16" width="31" height="26"/>
+            <rect x="202" y="16" width="31" height="26"/><rect x="236" y="16" width="31" height="26"/>
+            <rect x="269" y="16" width="31" height="26"/><rect x="302" y="16" width="31" height="26"/>
+            <rect x="336" y="16" width="31" height="26"/><rect x="369" y="16" width="31" height="26"/>
+            <rect x="402" y="16" width="31" height="26"/><rect x="436" y="16" width="31" height="26"/>
+            <rect x="469" y="16" width="31" height="26"/><rect x="502" y="16" width="31" height="26"/>
+            <rect x="536" y="16" width="22" height="26"/>
+          </g>
+          <text x="0" y="66">10:00</text>
+          <text x="560" y="66" text-anchor="end">24:00</text>
+        </svg>
+        <figcaption>The same fifty-minute programme, seventeen times over</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="bill" id="programma">
-    <div class="wrap">
-      <h2>Programme</h2>
-      <div class="board">
-        <article>
-          <time datetime="2026-12-18">Friday 18 to Sunday 20 December</time>
-          <div>
-            <h3>Vintage Winter Market</h3>
-            <p>Christmas market in and around the Cineac: vintage clothing, vinyl, brocante, Swedish furniture, Soviet art, handmade work and music. Food and mulled wine. Free entry.</p>
-            <ul class="day">
-              <li><span>Fri 18</span> 11.00 – 20.00</li>
-              <li><span>Sat 19</span> 11.00 – 20.00</li>
-              <li><span>Sun 20</span> 11.00 – 16.00</li>
-            </ul>
-            <p class="meer"><a href="winter-market/">Who is there, the poster and all the times →</a></p>
-          </div>
-        </article>
-        <article>
-          <span class="meta">Early 2027</span>
-          <div>
-            <h3>The film programme</h3>
-            <p>The films start in the new year. The programme follows soon. Sign up below and you’ll get it first.</p>
-          </div>
-        </article>
+  <!-- 04 ================================================================= -->
+  <section class="prog" data-tone="card" id="programma">
+    <span class="kier" aria-hidden="true"></span>
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap prog__in">
+      <div class="prog__kop">
+        <p class="label" data-toon="op">Programme</p>
+        <h2 class="titel prog__titel" data-toon="regels">
+          <span>What is on</span><span>right now.</span>
+        </h2>
       </div>
+
+      <a class="aankondiging" href="/en/winter-market/" data-toon="op">
+        <figure class="aankondiging__affiche">
+          <img src="/beeld/wintermarkt-affiche.webp" width="1072" height="1492" alt="Poster for the Vintage Winter Market at the Cineac, 18, 19 and 20 December 2026, free entry." loading="lazy" decoding="async">
+        </figure>
+        <div>
+          <p class="aankondiging__dagen">
+            <span class="dag">18</span><i class="dag__punt">·</i><span class="dag">19</span><i class="dag__punt">·</i><span class="dag">20</span>
+            <span class="maand">December 2026</span>
+          </p>
+          <h3 class="titel aankondiging__titel">Vintage Winter Market</h3>
+          <p class="body aankondiging__tekst">On the last weekend before Christmas the hall is full of stalls: vintage clothing, vinyl, brocante, Swedish furniture, Soviet art, ceramics and handmade work. There is music, there is food and there is mulled wine. Free entry.</p>
+          <ul class="tijden">
+            <li><span>Friday 18</span><span>11.00 – 20.00</span></li>
+            <li><span>Saturday 19</span><span>11.00 – 20.00</span></li>
+            <li><span>Sunday 20</span><span>11.00 – 16.00</span></li>
+          </ul>
+          <span class="aankondiging__meer">
+            <span class="door"><span>Who is there and all the times</span><span aria-hidden="true">Who is there and all the times</span></span>
+            <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- Wat nog niet vaststaat krijgt geen verzonnen inhoud, maar een leeg beeld. -->
+      <div class="leeg" data-toon="op">
+        <p class="leeg__wanneer">Early 2027</p>
+        <div>
+          <h3 class="kop3">The film programme</h3>
+          <p>The films start in the new year. Which ones and when is not settled yet, so it is not here yet. Sign up and you will hear it first.</p>
+        </div>
+      </div>
+
       <form class="signup" action="/nieuwsbrief/aanmelden.php" method="post">
         <input type="hidden" name="lang" value="en">
         <div class="signup-fields">
           <label><span>Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
           <label><span>Name <i>(optional)</i></span><input type="text" name="naam" autocomplete="name"></label>
           <div class="signup-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-          <button class="button" type="submit">Keep me posted</button>
+          <button class="button" type="submit">
+            <span class="vul" aria-hidden="true"></span>
+            <span class="door"><span>Keep me posted</span><span aria-hidden="true">Keep me posted</span></span>
+            <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+          </button>
         </div>
-        <p class="signup-note">You’ll first get an email with a confirmation link. We only email about the Cineac, and you can unsubscribe at any time.</p>
+        <p class="signup-note">You will first get an email with a confirmation link. We only email about the Cineac, and you can unsubscribe at any time.</p>
         <p class="signup-msg" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
 
-  <section class="print" id="gebouw">
-    <div class="wrap">
-      <div class="split">
-        <div>
-          <h2>Jan Duiker, 1934</h2>
-          <p>Duiker had a cramped, almost square plot. To get a long enough auditorium, he set it at an angle through the building, with the projection booth beneath the balcony. The frame is steel, clad in silver-painted steel panels and glass.</p>
-          <p>Inside, the auditorium was bare, so all attention went to the screen. Tuschinski, across the street, did the reverse.</p>
-        </div>
-        <figure class="plan" aria-label="Schematic floor plan: an almost square plot with the auditorium laid diagonally, the screen in one corner and the box office as a round drum on the pavement">
-          <svg viewBox="0 0 520 470">
-            <!-- kavel met afgeschuinde hoek -->
-            <path class="wall" d="M60 40 L440 40 L440 330 L380 400 L60 400 Z"/>
-            <!-- diagonale as van doek naar projectie -->
-            <line class="axis" x1="90" y1="70" x2="415" y2="372"/>
-            <!-- doek -->
-            <line class="wall" x1="75" y1="128" x2="148" y2="55"/>
-            <!-- stoelrijen als bogen rond de as -->
-            <path class="seat" d="M120 200 Q190 190 215 120"/>
-            <path class="seat" d="M130 245 Q225 232 258 135"/>
-            <path class="seat" d="M140 290 Q260 275 300 150"/>
-            <path class="seat" d="M150 335 Q295 318 342 165"/>
-            <!-- projectie onder het balkon -->
-            <rect class="thin" x="352" y="300" width="34" height="24" transform="rotate(43 369 312)"/>
-            <!-- kassa als glazen trommel op de stoep -->
-            <circle class="thin" cx="440" cy="420" r="16"/>
-            <text x="60" y="24">Regulierssteeg</text>
-            <text x="250" y="452" text-anchor="middle">Reguliersbreestraat</text>
-            <text x="96" y="46" transform="rotate(-45 96 46)">screen</text>
-            <text x="462" y="425">box office</text>
-          </svg>
-          <figcaption>Schematic, after the description by Robert Vickery (1971). Not an architectural drawing.</figcaption>
-        </figure>
+  <!-- 05 ================================================================= -->
+  <section class="pand" data-tone="gate" id="gebouw">
+    <span class="kier" aria-hidden="true"></span>
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap pand__in">
+      <div class="pand__kop">
+        <p class="label" data-toon="op">The building</p>
+        <h2 class="titel pand__titel" data-toon="regels">
+          <span>Jan</span><span>Duiker,</span><span>1934.</span>
+        </h2>
+      </div>
+      <div class="pand__copy body" data-toon="op">
+        <p>Duiker had a cramped, almost square plot. To get a long enough auditorium, he set it at an angle through the building, with the projection booth beneath the balcony. The frame is steel, clad in silver-painted steel panels and glass.</p>
+        <p>Inside, the auditorium was bare, so all attention went to the screen. Tuschinski, across the street, did the reverse.</p>
       </div>
 
-      <ul class="facts">
-        <li><h3>Box office and booth</h3><p>The box office stood on the pavement as a glass drum. The projection booth sat above the entrance behind curved glass, so from the street you could see the light of the projectors.</p></li>
-        <li><h3>The signs</h3><p>Neon letters on the façade, an upright CINEAC sign at right angles to the street, and above the corner the big sign on a steel frame. You could see it from the Muntplein.</p></li>
+      <figure class="plan" data-toon="veeg">
+        <svg viewBox="0 0 520 470" role="img" aria-label="Schematic plan: an almost square plot with the auditorium set diagonally, the screen in one corner and the box office as a round drum on the pavement.">
+          <path class="muur" d="M60 40 L440 40 L440 330 L380 400 L60 400 Z"/>
+          <line class="as" x1="90" y1="70" x2="415" y2="372"/>
+          <line class="muur" x1="75" y1="128" x2="148" y2="55"/>
+          <path class="stoel" d="M120 200 Q190 190 215 120"/>
+          <path class="stoel" d="M130 245 Q225 232 258 135"/>
+          <path class="stoel" d="M140 290 Q260 275 300 150"/>
+          <path class="stoel" d="M150 335 Q295 318 342 165"/>
+          <rect class="dun" x="352" y="300" width="34" height="24" transform="rotate(43 369 312)"/>
+          <circle class="dun" cx="440" cy="420" r="16"/>
+          <text x="60" y="24">Regulierssteeg</text>
+          <text x="250" y="452" text-anchor="middle">Reguliersbreestraat</text>
+          <text x="96" y="46" transform="rotate(-45 96 46)">screen</text>
+          <text x="462" y="425">box office</text>
+        </svg>
+        <figcaption>Schematic, after the description by Robert Vickery (1971). Not an architectural drawing.</figcaption>
+      </figure>
+
+      <ul class="feiten">
+        <li data-toon="op">
+          <h3 class="kop3">Box office and booth</h3>
+          <p>The box office stood on the pavement as a glass drum. The projection booth sat above the entrance behind curved glass, so from the street you could see the light of the projectors.</p>
+        </li>
+        <li data-toon="op">
+          <h3 class="kop3">The signs</h3>
+          <p>Neon letters on the façade, an upright CINEAC sign at right angles to the street, and above the corner the big sign on a steel frame. You could see it from the Muntplein.</p>
+        </li>
       </ul>
 
-      <ol class="years">
-        <li><b>1934</b><p>On 18 October the Cineac opens, commissioned by the newspaper Algemeen Handelsblad.</p></li>
-        <li><b>1935</b><p>Jan Duiker dies, a year after the opening.</p></li>
-        <li><b>Later</b><p>The cinema closes. A restaurant, a club and a casino move in, and Cees Dam remodels the building. It is now a national monument.</p></li>
-        <li><b>Now</b><p>A cinema for fifty people and a rehearsal room looking out on Tuschinski.</p></li>
+      <ol class="jaren">
+        <li data-toon="op"><b>1934</b><p>On 18 October the Cineac opens, commissioned by the newspaper Algemeen Handelsblad.</p></li>
+        <li data-toon="op"><b>1935</b><p>Jan Duiker dies, a year after the opening.</p></li>
+        <li data-toon="op"><b>Later</b><p>The cinema closes. A restaurant, a club and a casino move in, and Cees Dam remodels the building. It is now a national monument.</p></li>
+        <li data-toon="op"><b>Now</b><p>A cinema for fifty people and a rehearsal room looking out on Tuschinski.</p></li>
       </ol>
 
-      <p class="source">Sources: Robert Vickery, ‘Bijvoet and Duiker’, Perspecta 13/14 (1971); <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/458911">Rijksmonumentenregister</a> (Dutch national monuments register); <a href="https://cinematreasures.org/theaters/11203">Cinema Treasures</a>.</p>
+      <p class="bron">Sources: Robert Vickery, ‘Bijvoet and Duiker’, Perspecta 13/14 (1971); <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/458911">Rijksmonumentenregister</a>, the Dutch national monuments register; <a href="https://cinematreasures.org/theaters/11203">Cinema Treasures</a>.</p>
     </div>
   </section>
 
-  <section class="bill" id="meedoen">
-    <div class="wrap">
-      <h2>Get involved</h2>
-      <div class="ways">
-        <div>
-          <h3>For the neighbourhood</h3>
-          <p>Come and watch, and bring someone along. Know a film or a children’s show that should be on here? Let us know.</p>
-          <a href="mailto:manfred@cineac.amsterdam?subject=An%20idea%20for%20the%20Cineac">Send an idea</a>
-        </div>
-        <div>
-          <h3>For filmmakers and distributors</h3>
-          <p>Have a film about what is happening now? We’d be glad to screen it, also as a preview, with a conversation afterwards.</p>
-          <a href="mailto:manfred@cineac.amsterdam?subject=A%20film%20for%20the%20Cineac">Suggest a film</a>
-        </div>
-        <div>
-          <h3>Use the space</h3>
-          <p>The rehearsal room looks out on Tuschinski. You can rehearse there, give a talk or meet with a small group.</p>
-          <a href="mailto:manfred@cineac.amsterdam?subject=Using%20the%20space%20at%20the%20Cineac">Ask about availability</a>
-        </div>
+  <!-- 06 ================================================================= -->
+  <section class="mee" data-tone="card" id="meedoen">
+    <span class="kier" aria-hidden="true"></span>
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap mee__in">
+      <div class="mee__kop">
+        <p class="label" data-toon="op">Get involved</p>
+        <h2 class="titel mee__titel" data-toon="regels">
+          <span>Three ways</span><span>to walk in.</span>
+        </h2>
       </div>
+      <ul class="wegen">
+        <li data-toon="op">
+          <p class="wegen__no">01</p>
+          <h3 class="kop3">For the neighbourhood</h3>
+          <p>Come and watch, and bring someone along. Know a film or a children’s show that should be on here? Let us know.</p>
+          <a class="stil" href="/aanvraag/">
+            <span class="door"><span>Send an idea</span><span aria-hidden="true">Send an idea</span></span>
+            <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+          </a>
+        </li>
+        <li data-toon="op">
+          <p class="wegen__no">02</p>
+          <h3 class="kop3">For filmmakers and distributors</h3>
+          <p>Have a film about what is happening now? We would be glad to screen it, also as a preview, with a conversation afterwards.</p>
+          <a class="stil" href="/aanvraag/">
+            <span class="door"><span>Suggest a film</span><span aria-hidden="true">Suggest a film</span></span>
+            <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+          </a>
+        </li>
+        <li data-toon="op">
+          <p class="wegen__no">03</p>
+          <h3 class="kop3">Use the hall</h3>
+          <p>Outside the programme you can use Duiker’s hall: for a screening, a presentation or a gathering. The seats can come out, as they do in December for the market.</p>
+          <a class="stil" href="/aanvraag/">
+            <span class="door"><span>Ask about the hall</span><span aria-hidden="true">Ask about the hall</span></span>
+            <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+          </a>
+        </li>
+      </ul>
     </div>
   </section>
+
 </main>
 
-<footer id="contact" class="bill">
-  <div class="wrap">
-    <p><strong>Cineac</strong><br>Reguliersbreestraat 31<br>1017 CM Amsterdam</p>
-    <p>Right across from Tuschinski,<br>between Muntplein and Rembrandtplein.</p>
-    <p><a href="mailto:manfred@cineac.amsterdam">manfred@cineac.amsterdam</a></p>
+<!-- 07 =================================================================== -->
+<footer class="voet" data-tone="gate" id="contact">
+  <span class="kier" aria-hidden="true"></span>
+  <span class="korrel" aria-hidden="true"></span>
+  <div class="wrap voet__in">
+    <p class="voet__merk" data-toon="regel"><span>Cineac</span></p>
+    <div class="voet__grid">
+      <address>
+        Reguliersbreestraat 31<br>
+        1017 CM Amsterdam
+      </address>
+      <p>
+        Directly across from Tuschinski,<br>
+        between Muntplein and Rembrandtplein
+      </p>
+      <p><a href="mailto:manfred@cineac.amsterdam">manfred@cineac.amsterdam</a></p>
+      <a class="stil voet__top" href="#hoofd">
+        <span class="door"><span>Back to top</span><span aria-hidden="true">Back to top</span></span>
+        <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+      </a>
+    </div>
+    <p class="voet__colofon">The building is a national monument by Jan Duiker from 1934. The plan and the day’s schedule on this page are drawn schematically after <a href="https://monumentenregister.cultureelerfgoed.nl/monumenten/458911">the monuments register</a> and after Vickery (1971), and are not architectural drawings. This site also has <a href="/" lang="nl" hreflang="nl">a Dutch version</a>.</p>
   </div>
 </footer>
 
-<script>
-  // Aanmelden zonder de pagina te verlaten. Zonder JavaScript werkt het formulier ook, dan krijg je een aparte pagina.
-  document.querySelectorAll('form.signup').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var msg = form.querySelector('.signup-msg'), btn = form.querySelector('button');
-      btn.disabled = true;
-      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { msg.textContent = d.message; if (d.ok) form.querySelector('.signup-fields').hidden = true; })
-        .catch(function () { form.submit(); })
-        .finally(function () { btn.disabled = false; });
-    });
-  });
-</script>
+<script src="/beweging.js" defer></script>
 </body>
 </html>

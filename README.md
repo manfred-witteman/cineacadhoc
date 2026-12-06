@@ -5,18 +5,57 @@ De website van de Cineac, Reguliersbreestraat 31, Amsterdam: www.cineac.amsterda
 ## Wat staat waar
 
 ```
-index.html                  Nederlandse pagina
-en/index.html               Engelse pagina
+index.html                  Nederlandse voorpagina
+en/index.html               Engelse voorpagina
 kerstmarkt/index.html       Vintage Winter Market, Nederlands
 en/winter-market/index.html Vintage Winter Market, Engels
-beeld/                      Afbeeldingen, nu het affiche van de markt
-fonts/                      Plek voor jost.woff2 (zie fonts/README.md)
+aanvraag/                   Formulier om de ruimte aan te vragen
+404.html                    Eigen foutpagina
+stijl.css                   Alle opmaak, gedeeld door alle pagina's
+beweging.js                 Alle beweging, gedeeld door alle pagina's
+beeld/                      Affiche, favicon en de deelplaatjes (og)
+fonts/                      jost.woff2 en mono.woff2 (zie fonts/README.md)
 nieuwsbrief/                Aan- en afmelden, beheer
+robots.txt, sitemap.xml     Voor zoekmachines
+.htaccess                   Wijst 404.html aan en zet caching voor fonts
+DESIGN.md                   Waarom de site eruitziet zoals hij eruitziet
 ```
 
-Alles staat in losse HTML-bestanden, zonder bouwstap of afhankelijkheden.
-Stijl en tekst staan in hetzelfde bestand. Pas bij een wijziging altijd
-beide talen aan.
+Losse HTML-bestanden, geen bouwstap, geen afhankelijkheden. De opmaak staat
+niet meer in de pagina's zelf maar in `stijl.css`; de beweging in `beweging.js`.
+Een pagina wijzigen is dus: de HTML aanpassen, opslaan, verversen.
+
+**Pas bij elke wijziging beide talen aan.** De Nederlandse en Engelse pagina's
+hebben dezelfde structuur en dezelfde klassen; alleen de tekst verschilt.
+
+## Hoe de site in elkaar zit
+
+Lees `DESIGN.md` voordat je aan de opmaak begint. Kort:
+
+- De site is één doorlopende rol film. Elke sectie is een **beeld** en heeft
+  `data-tone="gate"` (zwart) of `data-tone="card"` (wit). `beweging.js` leest
+  die toon en zet hem op `<html data-chrome>`, zodat de vaste kop meekleurt.
+  Zet je er een sectie bij, geef hem dan een `data-tone` en pas de teller in
+  de rand en in de kop aan (`van 07`, `<i>07</i>`).
+- Twee tonen, één kleur: het neon van het lichtbord. Dat staat in `--neon`
+  (`#ff2a10`, want de letters op het dak zijn in het echt rood). De witte
+  lichtlijnen staan in `--neon-licht`.
+- `data-toon="op|regel|regels|veeg"` laat iets tevoorschijn komen zodra het in
+  beeld schuift. Bij `regels` zet je elke regel in een eigen `<span>`, zodat je
+  zelf bepaalt waar een kop afbreekt.
+- Wil de bezoeker minder beweging, dan zet `beweging.js` geen `.beweegt` op
+  `<html>` en staat alles meteen stil en zichtbaar. Test dat ook.
+
+## Lokaal bekijken
+
+De pagina's verwijzen naar `/stijl.css` en `/beweging.js`, dus openen met
+`file://` werkt niet. Start een server in deze map:
+
+```bash
+python3 -m http.server 8000
+```
+
+Daarna staat de site op `http://localhost:8000`.
 
 ## Online zetten (Plesk)
 
@@ -30,29 +69,30 @@ De inhoud van deze map hoort in `httpdocs` van cineac.amsterdam.
 
 ## De pagina van de wintermarkt
 
-`kerstmarkt/` en `en/winter-market/` horen bij elkaar; pas ze samen aan. Ze
-lenen het posterpalet van films.cineac.amsterdam — rood `#C9402A`, geel
-`#F2B93F`, blauwgroen `#4F9C93` op crème — en zetten dat op het zwart van de
-rest van de site: een rode kaart met schuine banden, schuine crèmelabels met
-rode slagschaduw, en gele knoppen.
+`kerstmarkt/` en `en/winter-market/` horen bij elkaar; pas ze samen aan.
 
 De lijst met kramen komt uit de Google Sheet van de markt. **Daar staan ook
 mailadressen en telefoonnummers in; die horen niet op de site.** Op de pagina
 staan alleen de naam en waar iemand mee komt. Twaalf kramen waren bevestigd
 toen de pagina werd gemaakt; drie regels in de sheet waren nog niet rond en
-staan er niet op. Komt er een kraam bij, pas dan de lijst in beide talen aan
-en ook de zin "Twaalf kramen staan vast" / "Twelve stalls are confirmed".
+staan er niet op. Komt er een kraam bij, pas dan de lijst in beide talen aan,
+hernummer de `kramen__no`'s, en pas ook de kop ("Twaalf kramen" / "Twelve
+stalls") en de zin eronder aan.
 
 Welke verkoper op welke dag staat, stond nog niet in de sheet. Daarom noemt de
 pagina geen dagindeling per kraam.
 
+Het affiche is het enige gekleurde vlak op de site. Op de voorpagina staat het
+grijs en komt de kleur terug als je eroverheen gaat; op de marktpagina zelf
+staat het gewoon in kleur, want daar is het de hoofdzaak.
+
 ## Programma bijwerken
 
-Het programma staat in beide bestanden in de sectie `id="programma"`.
-Elk evenement is een `<article>` met een datum (`<time>`) en een beschrijving.
-Zet evenementen op volgorde van datum en haal voorbije evenementen weg.
-Heeft een evenement een eigen pagina, zet er dan een `<p class="meer">` met
-een link naar toe, zoals bij de wintermarkt.
+Het programma staat op beide voorpagina's in de sectie `id="programma"`.
+De aankondiging van een evenement is één `<a class="aankondiging">` met het
+affiche, de datum, de tijden en een link naar de eigen pagina. Wat nog niet
+vaststaat krijgt geen verzonnen inhoud maar een leeg beeld (`.leeg`) met de
+reden erbij. Haal voorbije evenementen weg.
 
 ## Bronnen geschiedenis
 

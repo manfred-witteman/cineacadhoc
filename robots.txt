@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /nieuwsbrief/beheer.php
+
+Sitemap: https://www.cineac.amsterdam/sitemap.xml

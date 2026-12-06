@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+    <symbol id="C" overflow="visible"><path d="M88 30 Q82 0 48 0 Q8 0 8 80 Q8 160 48 160 Q82 160 88 130"/></symbol>
+    <symbol id="I" overflow="visible"><path d="M48 0 L48 160"/></symbol>
+    <symbol id="N" overflow="visible"><path d="M12 160 L12 0 L84 160 L84 0"/></symbol>
+    <symbol id="E" overflow="visible"><path d="M84 0 L14 0 L14 160 L84 160 M14 78 L70 78"/></symbol>
+    <symbol id="A" overflow="visible"><path d="M8 160 L48 0 L88 160 M24 104 L72 104"/></symbol>
+  </defs>
+  <rect width="1200" height="1200" fill="#080808"/>
+  <g transform="translate(0 285)">
+  <g fill="none" stroke="#fdf8f0" stroke-width="2" opacity="0.4">
+    <path d="M240 330 H960 M268 330 V452 M348 330 V452 M428 330 V452 M508 330 V452 M588 330 V452 M668 330 V452 M748 330 V452 M828 330 V452 M908 330 V452"/>
+  </g>
+  <g transform="translate(252 130) scale(1.08)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#ff2a10" stroke-width="15" opacity="0.45" filter="url(#b)">
+      <use href="#C"/><g transform="translate(118 0)"><use href="#I"/></g><g transform="translate(236 0)"><use href="#N"/></g>
+      <g transform="translate(354 0)"><use href="#E"/></g><g transform="translate(472 0)"><use href="#A"/></g><g transform="translate(590 0)"><use href="#C"/></g>
+    </g>
+    <g stroke="#ff2a10" stroke-width="4.5">
+      <use href="#C"/><g transform="translate(118 0)"><use href="#I"/></g><g transform="translate(236 0)"><use href="#N"/></g>
+      <g transform="translate(354 0)"><use href="#E"/></g><g transform="translate(472 0)"><use href="#A"/></g><g transform="translate(590 0)"><use href="#C"/></g>
+    </g>
+  </g>
+  <g stroke="#fdf8f0" stroke-linecap="round">
+    <path d="M250 318 H955" stroke-width="13" opacity="0.4" filter="url(#b)"/>
+    <path d="M250 318 H955" stroke-width="3.5"/>
+  </g>
+  <text x="600" y="540" text-anchor="middle" font-family="Futura, 'Century Gothic', 'Trebuchet MS', sans-serif" font-size="40" font-weight="600" letter-spacing="2" fill="#f4f4f2">DE CINEAC GAAT WEER OPEN</text>
+  <text x="600" y="585" text-anchor="middle" font-family="'Courier New', monospace" font-size="21" letter-spacing="4" fill="#9a9a9a">REGULIERSBREESTRAAT 31 · AMSTERDAM</text>
+  </g>
+</svg>

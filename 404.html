@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dit beeld zit niet in de rol – Cineac Amsterdam</title>
+<meta name="description" content="Deze pagina bestaat niet of staat er niet meer. Terug naar de Cineac.">
+<meta name="theme-color" content="#080808">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/beeld/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/stijl.css">
+<script>
+(function () {
+  var h = document.documentElement;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  h.className += ' beweegt';
+  try {
+    if (sessionStorage.getItem('cineac:sluiter')) {
+      sessionStorage.removeItem('cineac:sluiter');
+      h.className += ' komt-aan';
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#hoofd">Naar de inhoud</a>
+<div id="sluiter" aria-hidden="true"><span></span><span></span></div>
+
+<div class="rand" aria-hidden="true">
+  <div class="rand__zij rand__zij--l">
+    <span class="rand__perf"></span>
+    <span class="rand__print rand__print--l">Cineac · Reguliersbreestraat 31 · Amsterdam</span>
+  </div>
+  <div class="rand__zij rand__zij--r">
+    <span class="rand__perf"></span>
+    <span class="rand__print rand__print--r">Beeld ontbreekt · 404</span>
+  </div>
+</div>
+
+<header class="kop">
+  <a class="merk" href="/">Cineac</a>
+  <div class="kop__midden">
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a href="/#waarom">Waarom</a>
+      <a href="/#programma">Programma</a>
+      <a href="/#gebouw">Het gebouw</a>
+      <a href="/#meedoen">Meedoen</a>
+      <a href="/aanvraag/">Ruimte aanvragen</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="kop__rechts">
+    <a class="taal" href="/en/" lang="en" hreflang="en" aria-label="English">EN</a>
+    <button class="menu-knop" type="button" aria-expanded="false" aria-controls="menu">
+      <span></span><span class="verborgen">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Hoofdmenu">
+    <a href="/#waarom">Waarom</a>
+    <a href="/#programma">Programma</a>
+    <a href="/#gebouw">Het gebouw</a>
+    <a href="/#meedoen">Meedoen</a>
+    <a href="/aanvraag/">Ruimte aanvragen</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</div>
+
+<main id="hoofd">
+  <section class="zoek" data-tone="gate">
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap zoek__in">
+      <div class="zoek__kop">
+        <p class="label" data-toon="op">Fout 404</p>
+        <h1 class="titel zoek__titel" data-toon="regels">
+          <span>Dit beeld zit</span><span>niet in de rol.</span>
+        </h1>
+      </div>
+      <div class="zoek__copy body" data-toon="op">
+        <p>De pagina die je zocht bestaat niet, of staat er niet meer. Misschien is de link verouderd, of staat er een tikfout in het adres.</p>
+      </div>
+      <div class="zoek__wegen" data-toon="op">
+        <a class="button" href="/">
+          <span class="vul" aria-hidden="true"></span>
+          <span class="door"><span>Naar de voorpagina</span><span aria-hidden="true">Naar de voorpagina</span></span>
+          <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+        </a>
+        <a class="stil" href="/#programma">
+          <span class="door"><span>Het programma</span><span aria-hidden="true">Het programma</span></span>
+          <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+        </a>
+        <a class="stil" href="mailto:manfred@cineac.amsterdam?subject=Kapotte%20link%20op%20cineac.amsterdam">
+          <span class="door"><span>Meld een kapotte link</span><span aria-hidden="true">Meld een kapotte link</span></span>
+          <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+        </a>
+      </div>
+      <div class="zoek__kader" aria-hidden="true"><span>Geen beeld</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="/beweging.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# De eigen 404 van de site, in plaats van die van de server.
+ErrorDocument 404 /404.html
+
+# Lettertypen en afbeeldingen veranderen zelden; stijl en script wel.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+</IfModule>

@@ -1,29 +1,108 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3e4c4">
-  <meta name="description" content="Vertel Cineac over je idee voor een activiteit, bijeenkomst, workshop, presentatie of samenwerking.">
-  <title>Ruimteaanvraag · Cineac</title>
-  <link rel="icon" href="https://events.cineac.amsterdam/api/site-icon">
-  <link rel="stylesheet" href="aanvraag.css?v=4e130c74">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruimte aanvragen – Cineac Amsterdam</title>
+<meta name="description" content="Vertel de Cineac over je idee voor een activiteit, bijeenkomst, workshop, presentatie of samenwerking in het gebouw aan de Reguliersbreestraat.">
+<meta name="theme-color" content="#080808">
+<link rel="canonical" href="https://www.cineac.amsterdam/aanvraag/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Cineac Amsterdam">
+<meta property="og:title" content="Ruimte aanvragen – Cineac Amsterdam">
+<meta property="og:description" content="Een idee voor een activiteit, bijeenkomst, workshop of samenwerking in de Cineac? Vertel het ons.">
+<meta property="og:url" content="https://www.cineac.amsterdam/aanvraag/">
+<meta property="og:image" content="https://www.cineac.amsterdam/beeld/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/beeld/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/stijl.css">
+<link rel="stylesheet" href="/aanvraag/aanvraag.css">
+<script>
+(function () {
+  var h = document.documentElement;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  h.className += ' beweegt';
+  try {
+    if (sessionStorage.getItem('cineac:sluiter')) {
+      sessionStorage.removeItem('cineac:sluiter');
+      h.className += ' komt-aan';
+    }
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
-  <div class="band" aria-hidden="true"></div>
-  <main class="page">
-    <a class="back" href="https://cineac.amsterdam">← Cineac Amsterdam</a>
-    <p class="kicker">CINEAC · RUIMTEAANVRAAG</p>
-    <h1>Wat wil je<br><em>hier maken?</em></h1>
-    <div class="intro">
+
+<a class="skip" href="#hoofd">Naar de inhoud</a>
+<div id="sluiter" aria-hidden="true"><span></span><span></span></div>
+
+<div class="rand" aria-hidden="true">
+  <div class="rand__zij rand__zij--l">
+    <span class="rand__perf"></span>
+    <span class="rand__print rand__print--l">Cineac · Reguliersbreestraat 31 · Amsterdam</span>
+  </div>
+  <div class="rand__zij rand__zij--r">
+    <span class="rand__perf"></span>
+    <span class="rand__print rand__print--r">Beeld <span class="rand__no">01</span> van 02 · aanvraag</span>
+  </div>
+</div>
+
+<header class="kop">
+  <a class="merk" href="/">Cineac</a>
+  <div class="kop__midden">
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a href="/#waarom">Waarom</a>
+      <a href="/#programma">Programma</a>
+      <a href="/#gebouw">Het gebouw</a>
+      <a href="/#meedoen">Meedoen</a>
+      <a href="/aanvraag/" aria-current="page">Ruimte aanvragen</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <p class="kop__teller">Beeld <b>01</b>/<i>02</i></p>
+  </div>
+  <div class="kop__rechts">
+    <a class="taal" href="/en/" lang="en" hreflang="en" aria-label="English">EN</a>
+    <button class="menu-knop" type="button" aria-expanded="false" aria-controls="menu">
+      <span></span><span class="verborgen">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Hoofdmenu">
+    <a href="/#waarom">Waarom</a>
+    <a href="/#programma">Programma</a>
+    <a href="/#gebouw">Het gebouw</a>
+    <a href="/#meedoen">Meedoen</a>
+    <a href="/aanvraag/" aria-current="page">Ruimte aanvragen</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</div>
+
+<main id="hoofd">
+  <section class="aanvraag" data-tone="card">
+    <span class="korrel" aria-hidden="true"></span>
+    <div class="wrap aanvraag__in">
+      <div class="page">
+        <p class="aanvraag__terug">
+          <a class="stil stil--terug" href="/">
+            <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+            <span class="door"><span>Terug naar de Cineac</span><span aria-hidden="true">Terug naar de Cineac</span></span>
+          </a>
+        </p>
+        <p class="kicker" data-toon="op">Cineac · ruimteaanvraag</p>
+        <h1 class="titel" data-toon="regels"><span>Wat wil je</span><span><em>hier maken?</em></span></h1>
+        <div class="intro">
       <p>Wat leuk dat je interesse hebt in CINEAC!</p>
       <p>CINEAC is een creatieve en culturele ruimte in een historisch gebouw in Amsterdam. We brengen verschillende werelden samen op het gebied van kunst, muziek, vintage, design, workshops, ontmoetingen en nieuwe ideeën.</p>
       <p>Heb je een idee voor een activiteit, bijeenkomst, workshop, presentatie of samenwerking? Vertel ons er hieronder kort iets over.</p>
       <p>Met dit formulier krijgen we een eerste indruk van je plannen en bekijken we samen of er mogelijkheden zijn.</p>
       <p>Dit formulier is een eerste aanvraag en geen definitieve reservering. Na ontvangst nemen we contact met je op om de mogelijkheden, praktische zaken en eventuele kosten te bespreken.</p>
     </div>
-    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
-    <form id="application">
+        <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+        <form id="application">
       <section><h2>Over jou</h2>
         <div class="grid">
           <label>Je naam <span class="optional">(contactpersoon)</span><input name="contactName" autocomplete="name" maxlength="120" required></label>
@@ -107,10 +186,41 @@
       <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="confirm"><input type="checkbox" name="acknowledgement" required><span>Ik begrijp dat dit een eerste aanvraag is en dat mijn reservering pas definitief is na schriftelijke bevestiging door CINEAC.</span></label>
       <p class="hint">Je gegevens worden gebruikt om je aanvraag te behandelen en hierover contact met je op te nemen.</p>
-      <button class="submit" type="submit">Verstuur je aanvraag <span>↗</span></button>
+      <button class="submit" type="submit">
+        <span class="door"><span>Verstuur je aanvraag</span><span aria-hidden="true">Verstuur je aanvraag</span></span>
+        <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+      </button>
     </form>
-    <footer>CINEAC · AMSTERDAM</footer>
-  </main>
-  <script src="aanvraag.js?v=fd39ff22" defer></script>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="voet" data-tone="gate" id="contact">
+  <span class="kier" aria-hidden="true"></span>
+  <span class="korrel" aria-hidden="true"></span>
+  <div class="wrap voet__in">
+    <p class="voet__merk" data-toon="regel"><span>Cineac</span></p>
+    <div class="voet__grid">
+      <address>
+        Reguliersbreestraat 31<br>
+        1017 CM Amsterdam
+      </address>
+      <p>
+        Recht tegenover Tuschinski,<br>
+        tussen Muntplein en Rembrandtplein
+      </p>
+      <p><a href="mailto:manfred@cineac.amsterdam">manfred@cineac.amsterdam</a></p>
+      <a class="stil voet__top" href="#hoofd">
+        <span class="door"><span>Terug naar boven</span><span aria-hidden="true">Terug naar boven</span></span>
+        <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
+      </a>
+    </div>
+    <p class="voet__colofon">Dit formulier is een eerste aanvraag, geen reservering. Na ontvangst nemen we contact met je op over de mogelijkheden, de praktische kant en eventuele kosten.</p>
+  </div>
+</footer>
+
+<script src="/beweging.js" defer></script>
+<script src="/aanvraag/aanvraag.js?v=fd39ff22" defer></script>
 </body>
 </html>
