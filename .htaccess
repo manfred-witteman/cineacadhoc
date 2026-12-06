@@ -1,3 +1,6 @@
+# Partnerbeheer draait op het Events-subdomein.
+RedirectMatch 302 ^/aanvragen/?$ https://events.cineac.amsterdam/aanvragen
+
 # De eigen 404 van de site, in plaats van die van de server.
 ErrorDocument 404 /404.html
 
