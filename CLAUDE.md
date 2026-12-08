@@ -16,7 +16,7 @@ afhankelijkheden. Lees `README.md` voor de indeling en `DESIGN.md` voor de vormg
 - **`nieuwsbrief/` is echte PHP met een SQLite-database buiten de webmap.** Daar staan
   adressen van abonnees in; die horen nooit in de repo of in een antwoord. `lib.php`
   en de database zijn afgeschermd, `beheer.php` logt in met een eenmalige mail-link.
-- **Het publieke contactadres is `Cineacamsterdam@gmail.com`, de mailafzender niet.**
+- **Het publieke contactadres is `cineacamsterdam@gmail.com`, de mailafzender niet.**
   Op alle pagina’s staat het gmail-adres, maar `NB_FROM_EMAIL` en `NB_ADMIN_EMAIL` in
   `nieuwsbrief/lib.php` blijven `manfred@cineac.amsterdam`. De site mailt via de eigen
   Plesk-server; met een gmail-afzender haalt uitgaande mail SPF en DKIM niet en vraagt het

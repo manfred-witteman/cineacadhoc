@@ -11,7 +11,7 @@ $s = $token ? $st->fetch() : false;
 
 if (!$s) {
     page('Link niet gevonden',
-        '<p>Deze afmeldlink werkt niet. Mail naar <a href="mailto:Cineacamsterdam@gmail.com?subject=afmelden">Cineacamsterdam@gmail.com</a>, dan halen we je van de lijst.</p>');
+        '<p>Deze afmeldlink werkt niet. Mail naar <a href="mailto:cineacamsterdam@gmail.com?subject=afmelden">cineacamsterdam@gmail.com</a>, dan halen we je van de lijst.</p>');
 }
 $en = $s['lang'] === 'en';
 
