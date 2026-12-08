@@ -7,9 +7,11 @@ ErrorDocument 404 /404.html
 # De documentatie in deze map hoort in httpdocs, maar niet op het web.
 RedirectMatch 404 (?i)\.md$
 
-# Lettertypen en afbeeldingen veranderen zelden; stijl en script wel.
+# Lettertypen en afbeeldingen veranderen zelden; stijl en script wel. HTML laten we
+# de browser altijd navragen, anders ziet een bezoeker een oude kramenlijst.
 <IfModule mod_expires.c>
   ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType image/webp "access plus 1 month"
   ExpiresByType image/svg+xml "access plus 1 month"
