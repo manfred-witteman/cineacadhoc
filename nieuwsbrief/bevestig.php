@@ -10,7 +10,7 @@ $s = $token ? $st->fetch() : false;
 
 if (!$s) {
     page('Link niet gevonden',
-        '<p>Deze link werkt niet (meer). Meld je opnieuw aan via de site, of mail naar <a href="mailto:manfred@cineac.amsterdam">manfred@cineac.amsterdam</a>.</p>');
+        '<p>Deze link werkt niet (meer). Meld je opnieuw aan via de site, of mail naar <a href="mailto:Cineacamsterdam@gmail.com">Cineacamsterdam@gmail.com</a>.</p>');
 }
 
 if ($s['status'] !== 'confirmed') {

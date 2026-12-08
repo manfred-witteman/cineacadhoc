@@ -58,8 +58,8 @@ $s = $st->fetch();
 
 if (!send_confirmation($s)) {
     answer(false, $lang === 'en'
-        ? 'We could not send the confirmation email. Please try again later, or write to manfred@cineac.amsterdam.'
-        : 'De bevestigingsmail kon niet worden verstuurd. Probeer het later nog eens, of mail naar manfred@cineac.amsterdam.',
+        ? 'We could not send the confirmation email. Please try again later, or write to Cineacamsterdam@gmail.com.'
+        : 'De bevestigingsmail kon niet worden verstuurd. Probeer het later nog eens, of mail naar Cineacamsterdam@gmail.com.',
         $lang, $wantsJson);
 }
 answer(true, $okMsg, $lang, $wantsJson);
