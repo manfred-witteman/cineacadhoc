@@ -4,6 +4,9 @@ RedirectMatch 302 ^/aanvragen/?$ https://events.cineac.amsterdam/aanvragen
 # De eigen 404 van de site, in plaats van die van de server.
 ErrorDocument 404 /404.html
 
+# De documentatie in deze map hoort in httpdocs, maar niet op het web.
+RedirectMatch 404 (?i)\.md$
+
 # Lettertypen en afbeeldingen veranderen zelden; stijl en script wel.
 <IfModule mod_expires.c>
   ExpiresActive On
