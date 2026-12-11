@@ -1142,22 +1142,44 @@ html.beweegt .lamp.blad .halo {
 /* De actuele agenda vervangt het vroegere Amsterdam-beeld en blijft bovenaan. */
 .programma-ladder-sectie__in {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: calc(var(--gutter) * 2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--gutter) * 1.5);
   align-items: start;
 }
 .programma-ladder-sectie__kop {
-  margin-bottom: calc(var(--u) * 3);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: end;
+  margin-bottom: calc(var(--u) * 1.5);
+}
+.programma-ladder-sectie__kop > .label {
+  grid-column: 1 / 4;
+  grid-row: 1;
+  padding-bottom: .35em;
 }
 .programma-ladder-sectie__titel {
-  margin-top: calc(var(--u) * 2);
+  grid-column: 4 / -1;
+  grid-row: 1;
+  margin-top: 0;
+  font-size: clamp(2.6rem, 5.4vw, 5.6rem);
+  line-height: .86;
+  white-space: nowrap;
+}
+.programma-ladder-sectie__titel > span {
+  display: inline;
+}
+.programma-ladder-sectie__titel > span + span::before {
+  content: ' ';
 }
 .programma-ladder__beeld {
-  grid-column: 2;
-  grid-row: 1;
+  display: grid;
+  grid-template-areas: 'feature';
+  grid-column: 1 / -1;
+  grid-row: 2;
   position: relative;
   min-width: 0;
-  aspect-ratio: 4 / 1;
+  aspect-ratio: 4.2 / 1;
   margin: 0;
   overflow: clip;
   background: var(--gate);
@@ -1167,6 +1189,7 @@ html.beweegt .lamp.blad .halo {
   display: none !important;
 }
 .programma-ladder__beeld img {
+  grid-area: feature;
   position: absolute;
   inset: -15% 0;
   display: block;
@@ -1178,8 +1201,9 @@ html.beweegt .lamp.blad .halo {
   will-change: transform;
 }
 .programma-ladder__bijschrift {
-  position: absolute;
-  inset: 0;
+  grid-area: feature;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1202,8 +1226,8 @@ html.beweegt .lamp.blad .halo {
   text-transform: uppercase;
 }
 .programma-ladder__lijst {
-  grid-column: 2;
-  grid-row: 2;
+  grid-column: 1 / -1;
+  grid-row: 3;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1215,15 +1239,19 @@ html.beweegt .lamp.blad .halo {
 .programma-ladder__link {
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
-  gap: calc(var(--u) * 1.25);
-  align-items: start;
-  padding: calc(var(--u) * 1.5) 0;
+  gap: calc(var(--u) * 1.5);
+  align-items: center;
+  padding: calc(var(--u) * 2) 0;
   color: inherit;
   text-decoration: none;
 }
 .programma-ladder__link:hover .programma-ladder__naam,
 .programma-ladder__link:focus-visible .programma-ladder__naam {
   color: var(--neon);
+}
+.programma-ladder__link:hover .programma-ladder__icoon,
+.programma-ladder__link:focus-visible .programma-ladder__icoon {
+  transform: translateX(4px);
 }
 .programma-ladder__link:focus-visible {
   outline: 2px solid var(--neon);
@@ -1234,11 +1262,38 @@ html.beweegt .lamp.blad .halo {
   height: 1.35rem;
   margin-top: .12em;
   color: var(--neon);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1);
 }
 .programma-ladder__inhoud {
   display: grid;
-  gap: .25em;
+  grid-template-columns: minmax(9rem, .85fr) minmax(0, 2fr) minmax(10rem, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: var(--gutter);
+  row-gap: .18em;
   min-width: 0;
+}
+.programma-ladder__datum {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  align-self: center;
+}
+.programma-ladder__soort {
+  grid-column: 2;
+  grid-row: 1;
+}
+.programma-ladder__naam {
+  grid-column: 2;
+  grid-row: 2;
+}
+.programma-ladder__subtitle {
+  grid-column: 2;
+  grid-row: 3;
+}
+.programma-ladder__plek {
+  grid-column: 3;
+  grid-row: 1 / 4;
+  align-self: center;
+  text-align: right;
 }
 .programma-ladder__datum,
 .programma-ladder__soort,
@@ -1251,7 +1306,7 @@ html.beweegt .lamp.blad .halo {
 }
 .programma-ladder__naam {
   font-family: var(--display);
-  font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
   line-height: 1.05;
   transition: color .2s ease;
 }
@@ -1270,7 +1325,19 @@ html.beweegt .lamp.blad .halo {
 @media (max-width: 760px) {
   .programma-ladder-sectie__in {
     grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--u) * 3);
+    gap: calc(var(--u) * 2.5);
+  }
+  .programma-ladder-sectie__kop {
+    display: block;
+    margin-bottom: calc(var(--u) * .5);
+  }
+  .programma-ladder-sectie__kop > .label {
+    margin-bottom: calc(var(--u) * 1.5);
+  }
+  .programma-ladder-sectie__titel {
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    line-height: .9;
+    white-space: normal;
   }
   .programma-ladder__beeld,
   .programma-ladder__lijst {
@@ -1279,6 +1346,34 @@ html.beweegt .lamp.blad .halo {
   }
   .programma-ladder__beeld {
     aspect-ratio: 2.7 / 1;
+  }
+  .programma-ladder__link {
+    gap: calc(var(--u) * 1.1);
+    padding-block: calc(var(--u) * 1.5);
+  }
+  .programma-ladder__inhoud {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--u) * 1.5);
+  }
+  .programma-ladder__datum {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .programma-ladder__soort {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .programma-ladder__naam,
+  .programma-ladder__subtitle,
+  .programma-ladder__plek {
+    grid-column: 1 / -1;
+  }
+  .programma-ladder__naam { grid-row: 2; }
+  .programma-ladder__subtitle { grid-row: 3; }
+  .programma-ladder__plek {
+    grid-row: 4;
+    text-align: left;
   }
 }
 
