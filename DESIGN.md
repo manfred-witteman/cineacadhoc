@@ -106,14 +106,11 @@ de rustbeweging van het concept, niet een decoratieve wiebel. Uit bij
 ```
 01 poort      [ lichtbord, breed en gecentreerd           ]   zwart
               [ TITEL groot        |  intro + knop         ]
-02 kaart      [ label                                      ]   wit  ← omkering
-              [ UITSPRAAK MEGA, 15ch                        ]
-              [            | lead lead | stem stem          ]
+02 programma  [ kop + film- en eventladder                  ]   wit  ← omkering
 03 doorlopend [ kop 1-7              |  beloften 8-12       ]   zwart
               [ rol: 17 beeldjes van 10:00 tot 24:00        ]
-04 programma  [ affiche 5fr | datum groot + tijden 7fr      ]   wit
-              [ leeg beeld: wat nog niet vaststaat          ]
-              [ aanmelden                                   ]
+04 uitgelicht [ affiche 5fr | datum groot + tijden 7fr      ]   wit
+              [ gekozen aankondiging + nieuwsbrief          ]
 05 pand       [ kop 1-6              |  plattegrond 7-12    ]   zwart
               [ feiten 2col ] [ jaartallen als lijst        ]
 06 meedoen    [ drie wegen naast elkaar, als drie beelden   ]   wit

@@ -102,8 +102,7 @@
   <a class="merk" href="/" aria-label="Cineac, naar boven">Cineac</a>
   <div class="kop__midden">
     <nav class="nav" aria-label="Hoofdmenu">
-      <a href="#waarom">Waarom</a>
-      <a href="#programma">Programma</a>
+        <a href="#programma">Programma</a>
       <a href="#gebouw">Het gebouw</a>
       <a href="#meedoen">Meedoen</a>
       <a href="/aanvraag/">Ruimte aanvragen</a>
@@ -121,7 +120,6 @@
 
 <div class="menu" id="menu" hidden>
   <nav aria-label="Hoofdmenu">
-    <a href="#waarom">Waarom</a>
     <a href="#programma">Programma</a>
     <a href="#gebouw">Het gebouw</a>
     <a href="#meedoen">Meedoen</a>
@@ -213,24 +211,23 @@
   </section>
 
   <!-- 02 ================================================================= -->
-  <section class="kaart" data-tone="card" id="waarom">
+  <section class="programma-ladder-sectie" data-tone="card" id="programma">
     <span class="kier" aria-hidden="true"></span>
     <span class="korrel" aria-hidden="true"></span>
-    <div class="wrap kaart__in">
-      <p class="label" data-toon="op">Waarom</p>
-      <h2 class="titel kaart__titel" data-toon="regels">
-        <span>Amsterdam is</span><span>aangeharkt.</span>
-      </h2>
-      <div class="kaart__twee">
-        <div data-toon="op">
-          <p class="lead">In veel filmhuizen ligt de mening al klaar voordat de film begint. Bij Cineac begint het met kijken. Geen handleiding, geen hashtag die je vertelt wat je moet vinden. Gewoon zelf zien, zelf denken, zelf napraten.</p>
-        </div>
-        <div class="kaart__stem body" data-toon="op">
-          <p>We missen het Amsterdam van Reve en Wim T. Schippers: een stad waar een ezel nog een rechtszaak kon opleveren, een vloer vol pindakaas kunst was en zaterdagavond bij het Lieverdje niet volgens draaiboek verliep.</p>
-          <p>Een wethouder zei ooit: “In gelul kun je niet wonen.” Nog altijd raak.</p>
-          <p>Op dinsdag Tarkovski. Op zaterdag meezingen.</p>
-        </div>
+    <div class="wrap programma-ladder-sectie__in">
+      <div class="programma-ladder-sectie__kop">
+        <p class="label" data-toon="op">Programma</p>
+        <h2 class="titel programma-ladder-sectie__titel" data-toon="regels">
+          <span>Films en</span><span>events.</span>
+        </h2>
       </div>
+      <figure class="programma-ladder__beeld" data-programmabeeld hidden>
+        <img data-programmabeeld-img alt="" decoding="async">
+        <figcaption class="programma-ladder__bijschrift"><span>Binnenkort</span><strong data-volgende-titel></strong></figcaption>
+      </figure>
+      <ol class="programma-ladder__lijst" data-programmaladder aria-live="polite" aria-busy="true">
+        <li class="programma-ladder__status" role="status">Agenda wordt geladen…</li>
+      </ol>
     </div>
   </section>
 
@@ -287,16 +284,17 @@
   </section>
 
   <!-- 04 ================================================================= -->
-  <section class="prog" data-tone="card" id="programma">
+  <section class="prog" data-tone="card" id="uitgelicht">
     <span class="kier" aria-hidden="true"></span>
     <span class="korrel" aria-hidden="true"></span>
     <div class="wrap prog__in">
       <div class="prog__kop">
-        <p class="label" data-toon="op">Programma</p>
+        <p class="label" data-toon="op">Uitgelicht</p>
         <h2 class="titel prog__titel" data-toon="regels">
-          <span>Wat er nu</span><span>te doen is.</span>
+          <span>In de</span><span>schijnwerpers.</span>
         </h2>
       </div>
+
 
       <a class="aankondiging" href="/kerstmarkt/" data-toon="op">
         <figure class="aankondiging__affiche">
@@ -320,15 +318,6 @@
           </span>
         </div>
       </a>
-
-      <!-- Wat nog niet vaststaat krijgt geen verzonnen inhoud, maar een leeg beeld. -->
-      <div class="leeg" data-toon="op">
-        <p class="leeg__wanneer">Begin 2027</p>
-        <div>
-          <h3 class="kop3">Het filmprogramma</h3>
-          <p>In het nieuwe jaar beginnen de films. Welke en wanneer staat nog niet vast, dus staat het er nog niet. Meld je aan, dan hoor je het als eerste.</p>
-        </div>
-      </div>
 
       <form class="signup" action="/nieuwsbrief/aanmelden.php" method="post">
         <input type="hidden" name="lang" value="nl">
@@ -476,5 +465,6 @@
 </footer>
 
 <script src="/beweging.js" defer></script>
+<script src="/programma.js" defer></script>
 </body>
 </html>

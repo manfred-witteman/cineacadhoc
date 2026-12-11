@@ -86,13 +86,20 @@ Het affiche is het enige gekleurde vlak op de site. Op de voorpagina staat het
 grijs en komt de kleur terug als je eroverheen gaat; op de marktpagina zelf
 staat het gewoon in kleur, want daar is het de hoofdzaak.
 
-## Programma bijwerken
+## Programma op de voorpagina
 
-Het programma staat op beide voorpagina's in de sectie `id="programma"`.
-De aankondiging van een evenement is één `<a class="aankondiging">` met het
-affiche, de datum, de tijden en een link naar de eigen pagina. Wat nog niet
-vaststaat krijgt geen verzonnen inhoud maar een leeg beeld (`.leeg`) met de
-reden erbij. Haal voorbije evenementen weg.
+De datumgesorteerde ladder vervangt het vroegere beeld “Amsterdam is
+aangeharkt” en staat bovenaan, vlak na het lichtbord. Boven de ladder staat een
+horizontale uitsnede van het eerstvolgende item; de subtiele parallax stopt bij
+de voorkeur voor minder beweging. Beide taalpagina's vullen
+de ladder automatisch met gepubliceerde films en events vanaf vandaag uit de
+publieke agenda van Events. Geannuleerde en voorbije voorstellingen komen er
+niet in. Nieuwe films en events verschijnen vanzelf, met de Nederlandse of
+Engelse titel als die vertaling beschikbaar is.
+
+De uitgelichte aankondiging blijft een handmatig gekozen uitzondering in de
+sectie “Uitgelicht”. Pas die aankondiging in `index.html` en `en/index.html`
+samen aan.
 
 ## Bronnen geschiedenis
 
