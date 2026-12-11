@@ -33,6 +33,35 @@
     }).format(middagUtc);
   }
 
+  function isEchtEvent(item) {
+    return item && item.kind === 'event' && !item.filmEvent;
+  }
+
+  function isKomend(item, nu) {
+    if (!item || item.cancelled || !/^\d{4}-\d{2}-\d{2}$/.test(item.date || '') || item.date < nu.date) return false;
+    if (item.date === nu.date && item.time && item.time < nu.time && item.ticketMode !== 'walkin') return false;
+    return true;
+  }
+
+  function datumBereik(screenings) {
+    var dates = Array.from(new Set(screenings.map(function (item) { return item.date; }))).sort();
+    if (dates.length === 1) return datumTekst(dates[0]) + (screenings[0].time ? ' · ' + screenings[0].time : '');
+    var parsed = dates.map(function (date) {
+      var parts = date.split('-').map(Number);
+      return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    });
+    var contiguous = parsed.every(function (date, index) {
+      return index === 0 || date.getTime() - parsed[index - 1].getTime() === 86400000;
+    });
+    if (!contiguous) return dates.map(datumTekst).join(' · ');
+    var eerste = parsed[0];
+    var laatste = parsed[parsed.length - 1];
+    var dag = new Intl.DateTimeFormat(taal, {timeZone: 'UTC', day: 'numeric'}).format(eerste);
+    var eind = new Intl.DateTimeFormat(taal, {timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric'}).format(laatste);
+    var dezelfdeMaand = eerste.getUTCFullYear() === laatste.getUTCFullYear() && eerste.getUTCMonth() === laatste.getUTCMonth();
+    return dezelfdeMaand ? dag + '–' + eind : datumTekst(dates[0]) + ' – ' + datumTekst(dates[dates.length - 1]);
+  }
+
   function icoon(soort) {
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'programma-ladder__icoon');
@@ -111,11 +140,14 @@
     lijst.appendChild(regel);
   }
 
-  function maakRegel(item, nu) {
-    if (!item || !item.slug || !/^\d{4}-\d{2}-\d{2}$/.test(item.date || '') || item.cancelled) return null;
-    if (item.date < nu.date || (item.date === nu.date && item.time && item.time < nu.time)) return null;
+  function maakRegel(item, nu, voorstellingen) {
+    if (!item || !item.slug) return null;
+    var isEvent = isEchtEvent(item);
+    var komendeVoorstellingen = (voorstellingen || [item]).filter(function (screening) { return isKomend(screening, nu); });
+    if (!komendeVoorstellingen.length) return null;
+    item = komendeVoorstellingen[0];
 
-    var isEvent = item.kind === 'event' && !item.filmEvent;
+    isEvent = isEchtEvent(item);
     var vertaling = item.translations && item.translations[engels ? 'en' : 'nl'];
     var titel = vertaling && vertaling.title ? vertaling.title : item.title;
     if (!titel) return null;
@@ -129,23 +161,31 @@
     link.className = 'programma-ladder__link';
     link.href = url;
     var soort = isEvent ? woorden.event : woorden.film;
-    link.setAttribute('aria-label', soort + ': ' + titel + ', ' + datumTekst(item.date));
+    var datumLabel = datumBereik(komendeVoorstellingen);
+    link.setAttribute('aria-label', soort + ': ' + titel + ', ' + datumLabel);
 
     link.appendChild(icoon(isEvent ? 'event' : 'film'));
     var inhoud = document.createElement('span');
     inhoud.className = 'programma-ladder__inhoud';
     var datum = document.createElement('span');
     datum.className = 'programma-ladder__datum';
-    datum.textContent = datumTekst(item.date) + (item.time ? ' · ' + item.time : '');
+    datum.textContent = datumLabel;
     var label = document.createElement('span');
     label.className = 'programma-ladder__soort';
     label.textContent = soort;
     var naam = document.createElement('strong');
     naam.className = 'programma-ladder__naam';
     naam.textContent = titel;
+    var ondertitel = String(item.subtitle || '').trim();
     inhoud.appendChild(datum);
     inhoud.appendChild(label);
     inhoud.appendChild(naam);
+    if (ondertitel) {
+      var subtitle = document.createElement('span');
+      subtitle.className = 'programma-ladder__subtitle';
+      subtitle.textContent = ondertitel;
+      inhoud.appendChild(subtitle);
+    }
     var plek = [item.venue, item.address].filter(Boolean).join(' · ');
     if (plek) {
       var plaats = document.createElement('span');
@@ -171,11 +211,29 @@
           return (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || '');
         });
       lijst.replaceChildren();
-      var eerstvolgende = null;
+      var groepen = new Map();
+      var losseItems = [];
       items.forEach(function (item) {
-        var regel = maakRegel(item, nu);
+        if (!isEchtEvent(item) || !item.slug) {
+          losseItems.push({item: item, voorstellingen: [item]});
+          return;
+        }
+        if (!groepen.has(item.slug)) groepen.set(item.slug, {item: item, voorstellingen: []});
+        groepen.get(item.slug).voorstellingen.push(item);
+      });
+      groepen.forEach(function (groep) { losseItems.push(groep); });
+      losseItems = losseItems.map(function (groep) {
+        groep.komend = groep.voorstellingen.filter(function (item) { return isKomend(item, nu); });
+        return groep;
+      }).filter(function (groep) { return groep.komend.length; });
+      losseItems.sort(function (a, b) {
+        return (a.komend[0].date || '').localeCompare(b.komend[0].date || '') || (a.komend[0].time || '').localeCompare(b.komend[0].time || '');
+      });
+      var eerstvolgende = null;
+      losseItems.forEach(function (groep) {
+        var regel = maakRegel(groep.item, nu, groep.komend);
         if (regel) {
-          if (!eerstvolgende) eerstvolgende = item;
+          if (!eerstvolgende) eerstvolgende = groep.komend[0];
           lijst.appendChild(regel);
         }
       });

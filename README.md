@@ -94,8 +94,11 @@ horizontale uitsnede van het eerstvolgende item; de subtiele parallax stopt bij
 de voorkeur voor minder beweging. Beide taalpagina's vullen
 de ladder automatisch met gepubliceerde films en events vanaf vandaag uit de
 publieke agenda van Events. Geannuleerde en voorbije voorstellingen komen er
-niet in. Nieuwe films en events verschijnen vanzelf, met de Nederlandse of
-Engelse titel als die vertaling beschikbaar is.
+niet in. Een optionele ondertitel verschijnt onder de titel. Nieuwe films en
+events verschijnen vanzelf, met de Nederlandse of Engelse titel als die
+vertaling beschikbaar is. Meerdaagse events zonder filmvink worden één keer
+getoond met een datumbereik en het event-icoon; filmevents houden hun film-icoon
+en afzonderlijke voorstellingsregels.
 
 De uitgelichte aankondiging blijft een handmatig gekozen uitzondering in de
 sectie “Uitgelicht”. Pas die aankondiging in `index.html` en `en/index.html`

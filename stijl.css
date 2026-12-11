@@ -1255,6 +1255,12 @@ html.beweegt .lamp.blad .halo {
   line-height: 1.05;
   transition: color .2s ease;
 }
+.programma-ladder__subtitle {
+  max-width: 60ch;
+  color: var(--mute);
+  font-size: var(--t-sm);
+  line-height: 1.35;
+}
 .programma-ladder__status {
   padding: calc(var(--u) * 1.5) 0;
   color: var(--mute);
