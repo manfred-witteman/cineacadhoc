@@ -76,7 +76,7 @@
     var shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     shape.setAttribute('d', soort === 'event'
       ? 'M4 6.5h16v14H4z M8 3.5v6 M16 3.5v6 M4 10.5h16 M8 14h2 M14 14h2 M8 17h2'
-      : 'M3 7l2-4h4L7 7h5l2-4h4l-2 4h5v14H3z M7 7l2 14 M13 7l2 14 M19 7l2 14');
+      : 'M3 4h18v16H3z M7.5 4v16 M16.5 4v16 M3 8h4.5 M3 12h4.5 M3 16h4.5 M16.5 8H21 M16.5 12H21 M16.5 16H21');
     svg.appendChild(shape);
     return svg;
   }

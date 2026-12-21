@@ -160,7 +160,7 @@ $woordLengte = max(array_map('mb_strlen', preg_split('/[\s\-]+/u', $titel) ?: [$
 <meta property="og:title" content="<?= $h($titel) ?> – Cineac Amsterdam">
 <meta property="og:description" content="<?= $h($omschrijving) ?>">
 <meta property="og:url" content="<?= $basis . paginaPad($taal, $slug) ?>">
-<meta property="og:image" content="<?= $h($beeld ? $beeld['url'] : $basis . '/beeld/og.png') ?>">
+<meta property="og:image" content="<?= $h($beeld ? $beeld['url'] : $basis . $stempel('beeld/og.png')) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/beeld/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
