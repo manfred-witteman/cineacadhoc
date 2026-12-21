@@ -313,6 +313,11 @@ th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--umber);v
 th{color:var(--sepia);font-weight:400}
 .note{color:var(--sepia);font-size:.9rem}
 .flash{border-left:3px solid var(--glow);padding:.5rem 1rem;background:var(--soot)}
+.mailing-progress{display:flex;align-items:center;gap:.7rem;margin:1rem 0;padding:.75rem 1rem;border-left:3px solid var(--glow);background:var(--soot);color:var(--paper)}
+.mailing-progress[hidden]{display:none}
+.mailing-spinner{flex:0 0 1.1rem;width:1.1rem;height:1.1rem;border:2px solid var(--umber);border-top-color:var(--glow);border-radius:50%;animation:mailing-spin .75s linear infinite}
+@keyframes mailing-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mailing-spinner{animation-duration:1.5s}}
 .row{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
 .status-pending{color:var(--sepia)}.status-unsubscribed{color:var(--umber)}
 CSS;

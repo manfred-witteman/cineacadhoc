@@ -209,7 +209,7 @@ if ($stale > 0) {
 // Mailing opstellen
 $d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'bodyHtml' => '', 'subjectEn' => '', 'bodyEn' => '', 'bodyHtmlEn' => '', 'aud' => 'all'];
 $opt = fn($v, $l) => '<option value="' . $v . '"' . ($d['aud'] === $v ? ' selected' : '') . ">$l</option>";
-$html .= '<h2>Mail versturen</h2><form method="post">' . $csrf
+$html .= '<h2>Mail versturen</h2><form id="mailingForm" method="post">' . $csrf
     . '<h3>Nederlands</h3>'
     . '<label for="subject">Onderwerp</label><input id="subject" name="subject" value="' . h($d['subject'] ?? '') . '">'
     . '<label for="body">Tekst</label><textarea id="body" name="body">' . h($d['body'] ?? '') . '</textarea>'
@@ -224,8 +224,51 @@ $html .= '<h2>Mail versturen</h2><form method="post">' . $csrf
     . '<label for="test_to">Testmail naar</label><div class="row" style="margin-top:0"><input id="test_to" name="test_to" type="email" style="flex:1 1 18rem;width:auto" value="' . h($_SESSION['test_to'] ?? NB_ADMIN_EMAIL) . '">'
     . '<button name="action" value="test">Stuur testmail(s)</button></div>'
     . '<p class="note">Bij Nederlands en Engels stuurt de proefknop twee mails naar dit adres. Voor de deliverability kun je ook het adres van <a href="https://www.mail-tester.com" target="_blank" rel="noopener">mail-tester.com</a> invullen.</p>'
+    . '<div class="mailing-progress" id="mailingProgress" role="status" aria-live="polite" hidden><span class="mailing-spinner" aria-hidden="true"></span><span id="mailingProgressText"></span></div>'
     . '<div class="row"><label style="margin:0;display:flex;gap:.5rem;align-items:center;color:var(--paper)"><input type="checkbox" name="zeker" value="1" style="width:auto"> Ik weet het zeker</label>'
     . '<button name="action" value="send">Versturen</button></div></form>';
+
+$html .= <<<'HTML'
+<script>
+(() => {
+  const form = document.getElementById('mailingForm');
+  const progress = document.getElementById('mailingProgress');
+  const progressText = document.getElementById('mailingProgressText');
+  const audience = document.getElementById('audience');
+  if (!form || !progress || !progressText || !audience) return;
+
+  let busy = false;
+  form.addEventListener('submit', event => {
+    if (busy) {
+      event.preventDefault();
+      return;
+    }
+    const submitter = event.submitter;
+    if (!submitter || !['test', 'send'].includes(submitter.value)) return;
+
+    busy = true;
+    const isTest = submitter.value === 'test';
+    const bothLanguages = audience.value === 'all';
+    if (isTest) {
+      progressText.textContent = bothLanguages
+        ? 'Twee proefmails worden naar dit adres verstuurd. Laat deze pagina open.'
+        : 'De proefmail wordt naar dit adres verstuurd. Laat deze pagina open.';
+      submitter.textContent = 'Proefmail(s) versturen…';
+    } else {
+      progressText.textContent = bothLanguages
+        ? 'De Nederlandse en Engelse nieuwsbrief worden naar de juiste abonnees gestuurd. Laat deze pagina open.'
+        : 'De nieuwsbrief wordt naar de abonnees gestuurd. Laat deze pagina open.';
+      submitter.textContent = 'Versturen…';
+    }
+    progress.hidden = false;
+    form.setAttribute('aria-busy', 'true');
+    form.querySelectorAll('button[type="submit"], button:not([type])').forEach(button => {
+      if (button !== submitter) button.disabled = true;
+    });
+  });
+})();
+</script>
+HTML;
 
 // Verzonden mailings
 $ms = $db->query('SELECT m.*, (SELECT COUNT(*) FROM deliveries WHERE mailing_id=m.id AND ok=1) ok, (SELECT COUNT(*) FROM deliveries WHERE mailing_id=m.id AND ok=0) bad FROM mailings m ORDER BY id DESC LIMIT 20')->fetchAll();
