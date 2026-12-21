@@ -91,25 +91,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $subject = trim($_POST['subject'] ?? '');
         $body = str_replace("\r\n", "\n", trim($_POST['body'] ?? ''));
         $bodyHtml = trim((string)($_POST['body_html'] ?? ''));
+        $subjectEn = trim($_POST['subject_en'] ?? '');
+        $bodyEn = str_replace("\r\n", "\n", trim($_POST['body_en'] ?? ''));
+        $bodyHtmlEn = trim((string)($_POST['body_html_en'] ?? ''));
         if (strlen($bodyHtml) > 250000) { flash('De HTML-opmaak is te groot (maximaal 250 KB).'); back(); }
+        if (strlen($bodyHtmlEn) > 250000) { flash('De Engelse HTML-opmaak is te groot (maximaal 250 KB).'); back(); }
         $aud = in_array($_POST['audience'] ?? '', ['all', 'nl', 'en'], true) ? $_POST['audience'] : 'all';
-        $_SESSION['draft'] = compact('subject', 'body', 'bodyHtml', 'aud');
-        if ($subject === '' || $body === '') { flash('Onderwerp en tekst zijn allebei nodig.'); back(); }
+        $_SESSION['draft'] = compact('subject', 'body', 'bodyHtml', 'subjectEn', 'bodyEn', 'bodyHtmlEn', 'aud');
+        if (($aud === 'all' || $aud === 'nl') && ($subject === '' || $body === '')) {
+            flash('Vul onderwerp en tekst voor de Nederlandse versie in.'); back();
+        }
+        if (($aud === 'all' || $aud === 'en') && ($subjectEn === '' || $bodyEn === '')) {
+            flash('Vul onderwerp en tekst voor de Engelse versie in.'); back();
+        }
 
         if ($action === 'test') {
             $to = trim($_POST['test_to'] ?? '') ?: NB_ADMIN_EMAIL;
             if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { flash('Dat testadres klopt niet.'); back(); }
             $_SESSION['test_to'] = $to;
-            // Geen [TEST] in het onderwerp als het naar een spamtester gaat: die moet de echte mail zien.
-            $prefix = $to === NB_ADMIN_EMAIL ? '[TEST] ' : '';
-            $fake = ['name' => 'Manfred', 'lang' => $aud === 'en' ? 'en' : 'nl', 'token' => 'test', 'email' => $to];
-            $ok = mailing_send_to($fake, $prefix . $subject, $body, $bodyHtml);
-            flash($ok ? 'Testmail verstuurd naar ' . $to . '.' : 'Testmail kon niet worden verstuurd.');
+            // Bij 'all' test je de Nederlandse en Engelse uitvoering apart.
+            $talen = $aud === 'all' ? ['nl', 'en'] : [$aud];
+            $resultaten = [];
+            foreach ($talen as $taal) {
+                [$testSubject, $testBody, $testHtml] = mailing_variant([
+                    'subject' => $subject, 'body' => $body, 'body_html' => $bodyHtml,
+                    'subject_en' => $subjectEn, 'body_en' => $bodyEn, 'body_html_en' => $bodyHtmlEn,
+                ], $taal);
+                // Geen [TEST] bij een mail-testeradres, zodat die de echte mail ziet.
+                $prefix = $to === NB_ADMIN_EMAIL ? '[TEST] ' : '';
+                $fake = ['name' => 'Manfred', 'lang' => $taal, 'token' => 'test-' . $taal, 'email' => $to];
+                $ok = mailing_send_to($fake, $prefix . $testSubject, $testBody, $testHtml);
+                $resultaten[] = ($taal === 'en' ? 'Engelse' : 'Nederlandse') . ' testmail ' . ($ok ? 'verstuurd' : 'mislukt');
+            }
+            flash(implode(' · ', $resultaten) . ' naar ' . $to . '.');
             back();
         }
 
         if (empty($_POST['zeker'])) { flash('Vink eerst aan dat je het zeker weet.'); back(); }
-        $db->prepare('INSERT INTO mailings (subject, body, body_html, audience, created_at) VALUES (?, ?, ?, ?, ?)')->execute([$subject, $body, $bodyHtml, $aud, now()]);
+        $db->prepare('INSERT INTO mailings (subject, body, body_html, subject_en, body_en, body_html_en, audience, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$subject, $body, $bodyHtml, $subjectEn, $bodyEn, $bodyHtmlEn, $aud, now()]);
         $mid = (int)$db->lastInsertId();
         [$sent, $failed] = run_mailing($mid);
         unset($_SESSION['draft']);
@@ -142,7 +162,7 @@ function run_mailing(int $mid): array {
     foreach (recipients($m['audience']) as $s) {
         $done->execute([$mid, $s['id']]);
         if ((int)$done->fetchColumn() === 1) continue;
-        $ok = mailing_send_to($s, (string)$m['subject'], (string)$m['body'], (string)($m['body_html'] ?? ''));
+        $ok = mailing_send_variant_to($s, $m);
         $rec->execute([$mid, $s['id'], now(), $ok ? 1 : 0]);
         $ok ? $sent++ : $failed++;
         usleep(150000);
@@ -187,20 +207,23 @@ if ($stale > 0) {
 }
 
 // Mailing opstellen
-$d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'bodyHtml' => '', 'aud' => 'all'];
+$d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'bodyHtml' => '', 'subjectEn' => '', 'bodyEn' => '', 'bodyHtmlEn' => '', 'aud' => 'all'];
 $opt = fn($v, $l) => '<option value="' . $v . '"' . ($d['aud'] === $v ? ' selected' : '') . ">$l</option>";
 $html .= '<h2>Mail versturen</h2><form method="post">' . $csrf
-    . '<label for="subject">Onderwerp</label><input id="subject" name="subject" value="' . h($d['subject']) . '">'
-    . '<label for="body">Tekst</label><textarea id="body" name="body">' . h($d['body']) . '</textarea>'
-    . '<p class="note">Schrijf {naam} waar de naam moet komen; wie geen naam heeft opgegeven, krijgt "Hallo," in plaats van "Hallo {naam},". '
-    . 'Een afmeldlink komt er vanzelf onder.</p>'
+    . '<h3>Nederlands</h3>'
+    . '<label for="subject">Onderwerp</label><input id="subject" name="subject" value="' . h($d['subject'] ?? '') . '">'
+    . '<label for="body">Tekst</label><textarea id="body" name="body">' . h($d['body'] ?? '') . '</textarea>'
     . '<label for="body_html">HTML-opmaak (optioneel)</label><textarea id="body_html" name="body_html" style="min-height:16rem;font-family:ui-monospace,monospace">' . h($d['bodyHtml'] ?? '') . '</textarea>'
-    . '<p class="note">Plak hier de HTML uit Beheer → film → Nieuwsbrief → Kopieer voor Cineac. De mail krijgt daarnaast een tekstversie en een persoonlijke afmeldlink.</p>'
+    . '<h3 lang="en">English</h3>'
+    . '<label for="subject_en">Subject</label><input id="subject_en" name="subject_en" lang="en" value="' . h($d['subjectEn'] ?? '') . '">'
+    . '<label for="body_en">Text</label><textarea id="body_en" name="body_en" lang="en">' . h($d['bodyEn'] ?? '') . '</textarea>'
+    . '<label for="body_html_en">HTML formatting (optional)</label><textarea id="body_html_en" name="body_html_en" lang="en" style="min-height:16rem;font-family:ui-monospace,monospace">' . h($d['bodyHtmlEn'] ?? '') . '</textarea>'
+    . '<p class="note">Vul beide versies in voor een gecombineerde verzending. Schrijf {naam} voor persoonlijke aanhef. De afmeldlink komt vanzelf per abonnee onder de mail. De tekstvelden zijn de platte-tekstversies.</p>'
     . '<label for="audience">Aan</label><select id="audience" name="audience">'
-    . $opt('all', "Iedereen ({$c['confirmed']})") . $opt('nl', "Alleen Nederlands ({$c['nl']})") . $opt('en', "Alleen Engels ({$c['en']})") . '</select>'
+    . $opt('all', "Nederlands en Engels ({$c['confirmed']})") . $opt('nl', "Alleen Nederlands ({$c['nl']})") . $opt('en', "Alleen Engels ({$c['en']})") . '</select>'
     . '<label for="test_to">Testmail naar</label><div class="row" style="margin-top:0"><input id="test_to" name="test_to" type="email" style="flex:1 1 18rem;width:auto" value="' . h($_SESSION['test_to'] ?? NB_ADMIN_EMAIL) . '">'
-    . '<button name="action" value="test">Stuur testmail</button></div>'
-    . '<p class="note">Bijvoorbeeld je eigen Gmail of Hotmail, om te zien of hij in de spam valt, of het adres van <a href="https://www.mail-tester.com" target="_blank" rel="noopener">mail-tester.com</a> voor een cijfer.</p>'
+    . '<button name="action" value="test">Stuur testmail(s)</button></div>'
+    . '<p class="note">Bij Nederlands en Engels stuurt de proefknop twee mails naar dit adres. Voor de deliverability kun je ook het adres van <a href="https://www.mail-tester.com" target="_blank" rel="noopener">mail-tester.com</a> invullen.</p>'
     . '<div class="row"><label style="margin:0;display:flex;gap:.5rem;align-items:center;color:var(--paper)"><input type="checkbox" name="zeker" value="1" style="width:auto"> Ik weet het zeker</label>'
     . '<button name="action" value="send">Versturen</button></div></form>';
 

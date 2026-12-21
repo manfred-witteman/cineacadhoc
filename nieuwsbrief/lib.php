@@ -63,6 +63,9 @@ function db(): PDO {
             subject TEXT NOT NULL,
             body TEXT NOT NULL,
             body_html TEXT NOT NULL DEFAULT '',
+            subject_en TEXT NOT NULL DEFAULT '',
+            body_en TEXT NOT NULL DEFAULT '',
+            body_html_en TEXT NOT NULL DEFAULT '',
             audience TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
@@ -77,6 +80,9 @@ function db(): PDO {
     $mailingColumns = array_column($pdo->query('PRAGMA table_info(mailings)')->fetchAll(), 'name');
     if (!in_array('body_html', $mailingColumns, true)) {
         $pdo->exec("ALTER TABLE mailings ADD COLUMN body_html TEXT NOT NULL DEFAULT ''");
+    }
+    foreach (['subject_en' => 'TEXT NOT NULL DEFAULT \'\'', 'body_en' => 'TEXT NOT NULL DEFAULT \'\'', 'body_html_en' => 'TEXT NOT NULL DEFAULT \'\''] as $column => $definition) {
+        if (!in_array($column, $mailingColumns, true)) $pdo->exec("ALTER TABLE mailings ADD COLUMN $column $definition");
     }
     return $pdo;
 }
@@ -215,6 +221,31 @@ function mailing_send_to(array $subscriber, string $subject, string $body, strin
     return nb_mail_html($subscriber['email'], $subject, $text, $html, unsubscribe_headers($subscriber));
 }
 
+// Select the language-specific copy from a bilingual mailing. Older mailings
+// have no English fields, so they keep their original behaviour.
+function mailing_variant(array $mailing, string $language): array {
+    if ($language === 'en'
+        && trim((string)($mailing['subject_en'] ?? '')) !== ''
+        && trim((string)($mailing['body_en'] ?? '')) !== '') {
+        return [
+            (string)$mailing['subject_en'],
+            (string)$mailing['body_en'],
+            (string)($mailing['body_html_en'] ?? ''),
+        ];
+    }
+    return [
+        (string)($mailing['subject'] ?? ''),
+        (string)($mailing['body'] ?? ''),
+        (string)($mailing['body_html'] ?? ''),
+    ];
+}
+
+function mailing_send_variant_to(array $subscriber, array $mailing): bool {
+    $language = lang_of($subscriber['lang'] ?? 'nl') === 'en' ? 'en' : 'nl';
+    [$subject, $body, $bodyHtml] = mailing_variant($mailing, $language);
+    return mailing_send_to($subscriber, $subject, $body, $bodyHtml);
+}
+
 function unsubscribe_headers(array $s): array {
     $url = nb_base() . '/afmelden.php?t=' . $s['token'];
     return [
@@ -239,7 +270,7 @@ function stuurActueleMailing(array $subscriber): bool {
     $done->execute([$mailing['id'], $subscriber['id']]);
     if ((int)$done->fetchColumn() === 1) return false;
 
-    $ok = mailing_send_to($subscriber, (string)$mailing['subject'], (string)$mailing['body'], (string)($mailing['body_html'] ?? ''));
+    $ok = mailing_send_variant_to($subscriber, $mailing);
     $record = $db->prepare('INSERT OR REPLACE INTO deliveries (mailing_id, subscriber_id, sent_at, ok) VALUES (?, ?, ?, ?)');
     $record->execute([$mailing['id'], $subscriber['id'], now(), $ok ? 1 : 0]);
     return $ok;
