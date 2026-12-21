@@ -11,6 +11,8 @@ afhankelijkheden. Lees `README.md` voor de indeling en `DESIGN.md` voor de vormg
   beantwoord er geen vragen over de live site mee.
 - **Pas elke wijziging in beide talen toe:** `index.html` en `en/index.html`,
   `kerstmarkt/` en `en/winter-market/`. Zelfde structuur, zelfde klassen.
+- **De pagina's van films en events** (`programma/`) zijn PHP en halen alles uit de agenda van
+  Events. Hun woorden staan in vier talen in `programma/agenda.php`; pas ze alle vier aan.
 - **Uitrollen gaat via Plesk** (zie README). Een push naar `main` kan de site direct
   online zetten, dus niet pushen zonder dat het expliciet bij de opdracht hoort.
 - **`nieuwsbrief/` is echte PHP met een SQLite-database buiten de webmap.** Daar staan

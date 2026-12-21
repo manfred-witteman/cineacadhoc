@@ -1188,8 +1188,10 @@ html.beweegt .lamp.blad .halo {
 .programma-ladder__beeld[hidden] {
   display: none !important;
 }
-.programma-ladder__beeld img {
+.programma-ladder__beeldlink {
   grid-area: feature;
+}
+.programma-ladder__beeld img {
   position: absolute;
   inset: -15% 0;
   display: block;
@@ -1377,7 +1379,95 @@ html.beweegt .lamp.blad .halo {
   }
 }
 
-/* De aankondiging van de markt: het affiche en de datum, als één beeld. */
+/* Is het eerstvolgende beeld een staande poster, dan staat die helemaal in beeld (--ratio komt uit programma.js):
+   links de poster, rechts de ladder, met de eerstvolgende avond groot bovenaan. */
+.heeft-poster .programma-ladder__beeld.is-staand {
+  display: block;
+  aspect-ratio: auto;
+  overflow: visible;
+  background: none;
+  color: var(--mute);
+}
+.programma-ladder__beeld.is-staand .programma-ladder__beeldlink {
+  display: block;
+  aspect-ratio: var(--ratio, 0.75);
+  overflow: clip;
+  background: var(--gate);
+}
+.programma-ladder__beeld.is-staand img {
+  position: static;
+  height: 100%;
+  transform: none;
+  will-change: auto;
+}
+.programma-ladder__beeld.is-staand .programma-ladder__bijschrift {
+  margin-top: calc(var(--u) * 1.5);
+  padding: 0;
+  background: none;
+  color: var(--mute);
+}
+/* De titel staat al op de poster en groot in de ladder ernaast. */
+.programma-ladder__beeld.is-staand .programma-ladder__bijschrift strong {
+  display: none;
+}
+/* Zelfde regel als bij de markt: grijs in de rol, kleur als je hem aanraakt. Ook vanuit de eerste regel van de
+   ladder. Zonder muis is er niets aan te raken, dus daar staat hij gewoon in kleur. */
+@media (hover: hover) {
+  .programma-ladder__beeld.is-staand img {
+    filter: grayscale(1) contrast(1.08);
+    transition:
+      scale 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .programma-ladder__beeld.is-staand:hover img,
+  .heeft-poster:has(.programma-ladder__item:first-child .programma-ladder__link:is(:hover, :focus-visible)) .is-staand img {
+    scale: 1.02;
+    filter: grayscale(0) contrast(1);
+  }
+}
+.heeft-poster .programma-ladder__inhoud {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: calc(var(--u) * 0.5);
+}
+.heeft-poster .programma-ladder__datum { grid-area: 1 / 1; align-self: baseline; }
+.heeft-poster .programma-ladder__soort { grid-area: 1 / 2; }
+.heeft-poster .programma-ladder__naam { grid-area: 2 / 1 / auto / -1; }
+.heeft-poster .programma-ladder__subtitle { grid-area: 3 / 1 / auto / -1; }
+.heeft-poster .programma-ladder__plek { grid-area: 4 / 1 / auto / -1; text-align: left; }
+.heeft-poster .programma-ladder__link { align-items: start; }
+@media (min-width: 761px) {
+  .programma-ladder-sectie__in.heeft-poster {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: calc(var(--gutter) * 2);
+  }
+  .heeft-poster .programma-ladder-sectie__kop { grid-column: 1 / -1; }
+  .heeft-poster .programma-ladder__beeld.is-staand {
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky;
+    top: 6rem;
+    width: min(100%, calc((100svh - 10rem) * var(--ratio, 0.75)));
+  }
+  .heeft-poster .programma-ladder__lijst {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .heeft-poster .programma-ladder__item:first-child .programma-ladder__link { padding-block: calc(var(--u) * 2) calc(var(--u) * 4); }
+  .heeft-poster .programma-ladder__item:first-child .programma-ladder__inhoud { row-gap: calc(var(--u) * 1.25); }
+  .heeft-poster .programma-ladder__item:first-child .programma-ladder__naam {
+    margin-left: -0.02em;
+    font-size: clamp(2rem, 4.6vw, 3.9rem);
+    line-height: 0.92;
+    letter-spacing: -0.022em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+}
+
+/* De aankondiging: het affiche en de datum, als één beeld. programma.js vult hem. */
+.aankondiging[hidden] {
+  display: none;
+}
 .aankondiging {
   grid-column: 1 / -1;
   display: grid;
@@ -2157,7 +2247,501 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
 }
 
 /* =========================================================================
-   12 — De telefoon. De rol leest van boven naar onder.
+   12 — Een film of event. programma/index.php vult deze pagina.
+
+   Links de hele poster in kleur, want hier is hij de hoofdzaak; rechts de
+   titel, de dag en de kaarten. Een liggend beeld wordt een strook erboven.
+   ========================================================================= */
+.film__in {
+  padding-block: 92px var(--rit-normaal);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.film__boven {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem var(--gutter);
+  margin-bottom: calc(var(--u) * 3);
+}
+.film__talen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+.film__talen a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.film__talen a[aria-current],
+.film__talen a:hover {
+  color: var(--fg);
+}
+.film__talen a[aria-current] {
+  background: linear-gradient(currentColor 0 0) left calc(100% - 5px) / 100% 1px no-repeat;
+}
+.film__beeld {
+  margin: 0;
+  overflow: clip;
+}
+.film__beeld img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film.is-staand .film__beeld {
+  grid-column: 1 / 6;
+  position: sticky;
+  top: 92px;
+  /* Nooit hoger dan het scherm: de poster staat er altijd helemaal op. */
+  width: min(100%, calc((100svh - 11rem) * var(--ratio, 0.75)));
+  aspect-ratio: var(--ratio, auto);
+}
+.film.is-liggend .film__beeld {
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: max(var(--ratio, 1.78), 2.1);
+  max-height: 44svh;
+  margin-bottom: calc(var(--u) * 4);
+}
+.film__copy {
+  grid-column: 1 / -1;
+}
+.film.is-staand .film__copy {
+  grid-column: 6 / -1;
+  padding-left: var(--gutter);
+}
+.film.is-liggend .film__copy,
+.film.is-leeg .film__copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--gutter) * 2);
+  align-items: start;
+}
+.film__kop {
+  container-type: inline-size;
+}
+.film__kop .label {
+  line-height: 1.6;
+}
+.film__kop .label a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+/* De maat volgt het langste woord (--woord, uit PHP), zodat geen titel midden in een woord breekt. */
+.film__titel {
+  --maat: var(--t-xl);
+  margin-top: calc(var(--u) * 1.5);
+  font-size: min(var(--maat), calc(100cqi / (var(--woord, 10) * 0.74)));
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.titel.film__titel {
+  hyphens: manual;
+}
+.film__titel--lang {
+  --maat: clamp(1.7rem, 1.1rem + 2.4vw, 3.2rem);
+  line-height: 0.98;
+}
+.film__onder {
+  margin-top: calc(var(--u) * 2);
+  font-size: var(--t-m);
+  line-height: 1.3;
+  max-width: 34ch;
+}
+.film__dagen {
+  display: flex;
+  align-items: baseline;
+  gap: 0.22em;
+  flex-wrap: wrap;
+  margin-top: calc(var(--u) * 3);
+}
+.film__kaarten {
+  scroll-margin-top: 92px;
+}
+.film.is-staand .film__kaarten {
+  margin-top: calc(var(--u) * 4);
+}
+.film__melding {
+  margin-bottom: calc(var(--u) * 3);
+  padding: 1.1em 1.2em;
+  background: var(--ink-gate);
+  color: var(--gate);
+}
+.film__melding strong {
+  display: block;
+  font-size: var(--t-m);
+  font-weight: 600;
+}
+.film__melding:focus,
+.bestelling__stand:focus,
+.bestelling .kop3:focus {
+  outline: none;
+}
+
+/* De dagen: per dag wat, waar en wat je kunt doen. */
+.momenten {
+  margin-top: calc(var(--u) * 1.5);
+  border-top: 1px solid var(--fg);
+}
+.moment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem var(--gutter);
+  align-items: center;
+  padding-block: 1.25em;
+  border-bottom: 1px solid var(--line);
+}
+.moment__wat strong {
+  display: block;
+  font-size: var(--t-m);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.moment__wat strong span {
+  white-space: nowrap;
+}
+.moment__wat strong time {
+  display: block;
+}
+.moment__wat strong time::first-letter {
+  text-transform: uppercase;
+}
+.moment__wat > span {
+  display: block;
+  margin-top: 0.2em;
+  color: var(--mute);
+}
+.moment__wat > .moment__let-op {
+  color: var(--fg);
+}
+.moment.is-voorbij strong {
+  color: var(--mute);
+}
+.moment.is-afgelast strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.moment__stand {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-align: right;
+  max-width: 18ch;
+}
+
+/* Het bestelformulier, onder de dag waar het bij hoort. */
+.bestelling {
+  grid-column: 1 / -1;
+  scroll-margin-block: 92px 24px;
+  padding: calc(var(--u) * 2.5);
+  background: var(--card);
+  color: var(--ink-card);
+  --bg: var(--card);
+  --fg: var(--ink-card);
+  --mute: var(--mute-card);
+  --line: rgb(10 10 10 / 0.28);
+}
+.bestelling[hidden],
+.bestelling [hidden] {
+  display: none;
+}
+.bestelling__kop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.bestelling__voor:not(:empty) {
+  margin-top: 0.3em;
+  color: var(--mute);
+}
+.bestelling__velden {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--u) * 2.5) var(--gutter);
+  margin-top: calc(var(--u) * 2);
+}
+.soorten,
+.vink,
+.bestelling__slot,
+.veld--kort {
+  grid-column: 1 / -1;
+}
+.soorten {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.soorten legend,
+.veld > span {
+  padding: 0;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.soort {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.soort__naam {
+  flex: 1;
+}
+.soort__nog {
+  font-size: var(--t-s);
+  color: var(--mute);
+}
+.soort__prijs {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.soort.is-op {
+  color: var(--mute);
+  cursor: default;
+}
+.soort input,
+.vink input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--fg);
+  background: transparent;
+  cursor: pointer;
+}
+.soort input {
+  border-radius: 50%;
+}
+.soort input:checked,
+.vink input:checked {
+  background: var(--fg);
+  box-shadow: inset 0 0 0 4px var(--bg);
+}
+.soort input:disabled {
+  opacity: 0.35;
+}
+.veld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+.veld input,
+.veld select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5em 0;
+  border: 0;
+  border-bottom: 1px solid var(--fg);
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--t-m);
+}
+.veld select {
+  max-width: 8rem;
+  padding-right: 1.5em;
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230a0a0a' stroke-width='1.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 2px center no-repeat;
+}
+.vink label {
+  display: flex;
+  gap: 0.8em;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.vink input {
+  margin-top: 0.2em;
+}
+.vink a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.vink p {
+  margin: 0.3em 0 0 calc(20px + 0.8em);
+  font-size: var(--t-s);
+  color: var(--mute);
+}
+.bestelling__slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem var(--gutter);
+}
+.bestelling__totaal {
+  font-size: var(--t-m);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bestelling__stand:not(:empty) {
+  margin-top: calc(var(--u) * 2);
+}
+.bestelling__stand.is-fout {
+  padding-left: 0.9em;
+  border-left: 3px solid var(--fg);
+}
+
+.over__in {
+  padding-block: var(--rit-normaal);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: calc(var(--u) * 6) var(--gutter);
+  align-items: start;
+}
+.over__titel {
+  grid-column: 1 / 6;
+}
+.over__tekst {
+  grid-column: 6 / -1;
+  padding-left: var(--gutter);
+}
+.over__tekst p {
+  overflow-wrap: break-word;
+}
+.over__tekst p + p {
+  margin-top: 1em;
+}
+.over__trailer,
+.over__programma {
+  grid-column: 1 / -1;
+}
+.over__trailer[hidden] {
+  display: none;
+}
+.over__doek {
+  margin-top: calc(var(--u) * 1.5);
+  max-width: calc((100svh - 10rem) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  background: var(--gate);
+  color: var(--ink-gate);
+}
+.over__doek > * {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.over__speel {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 2);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: inherit;
+  transition: background 0.3s, color 0.3s;
+}
+.over__driehoek {
+  width: clamp(3.2rem, 7vw, 6rem);
+  aspect-ratio: 0.88;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+@media (hover: hover) {
+  .over__speel:hover {
+    background: var(--ink-gate);
+    color: var(--gate);
+    outline: 1px solid var(--gate);
+  }
+}
+.over__speel:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 4px;
+}
+.onderdelen {
+  margin-top: calc(var(--u) * 1.5);
+  border-top: 1px solid var(--fg);
+}
+.onderdelen a {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr) auto;
+  gap: 0.2rem var(--gutter);
+  align-items: baseline;
+  padding-block: 0.95em;
+  border-bottom: 1px solid var(--line);
+}
+.onderdelen time,
+.onderdelen span {
+  color: var(--mute);
+}
+.onderdelen strong {
+  font-size: var(--t-m);
+  font-weight: 600;
+}
+.onderdelen a[aria-current] strong,
+.onderdelen a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+@media (max-width: 760px) {
+  .film__in {
+    padding-top: 78px;
+  }
+  .film.is-staand .film__beeld,
+  .film.is-liggend .film__beeld,
+  .film.is-staand .film__copy,
+  .over__titel,
+  .over__tekst {
+    grid-column: 1 / -1;
+    padding-left: 0;
+  }
+  .film.is-staand .film__beeld {
+    position: static;
+    width: min(100%, calc(74svh * var(--ratio, 0.75)));
+    margin-bottom: calc(var(--u) * 5);
+  }
+  .film.is-liggend .film__beeld {
+    aspect-ratio: var(--ratio, 1.78);
+    max-height: none;
+  }
+  .film.is-liggend .film__copy,
+  .film.is-leeg .film__copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .moment,
+  .bestelling__velden,
+  .onderdelen a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .moment > .button,
+  .bestelling__slot .button {
+    width: 100%;
+  }
+  .moment__stand {
+    text-align: left;
+    max-width: none;
+  }
+  .bestelling {
+    margin-inline: calc(var(--u) * -1);
+  }
+}
+
+/* =========================================================================
+   13 — De telefoon. De rol leest van boven naar onder.
 
    Onder 900px is er geen marge, dus geen filmrand. In plaats daarvan blijft de
    sprocketband tussen de beelden staan en verhuist de teller naar de kop: je
@@ -2329,7 +2913,7 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
 }
 
 /* =========================================================================
-   13 — Minder beweging. Alles blijft staan en alles blijft te zien.
+   14 — Minder beweging. Alles blijft staan en alles blijft te zien.
 
    beweging.js zet .beweegt niet als de bezoeker minder beweging wil, en zonder
    die klasse is alle inhoud al zichtbaar. Dit blok is het vangnet voor wie de

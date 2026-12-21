@@ -1,6 +1,13 @@
 # Partnerbeheer draait op het Events-subdomein.
 RedirectMatch 302 ^/aanvragen/?$ https://events.cineac.amsterdam/aanvragen
 
+# De pagina van een film of event: /programma/naam, en in het Engels, Zweeds en Russisch /en/programme/naam enzovoort.
+RewriteEngine On
+RewriteRule ^programma/?$ /#programma [R=302,NE,L]
+RewriteRule ^(?:en|sv|ru)/programme/?$ /en/#programma [R=302,NE,L]
+RewriteRule ^programma/[a-z0-9-]+/?$ programma/index.php [L]
+RewriteRule ^(?:en|sv|ru)/programme/[a-z0-9-]+/?$ programma/index.php [L]
+
 # De eigen 404 van de site, in plaats van die van de server.
 ErrorDocument 404 /404.html
 

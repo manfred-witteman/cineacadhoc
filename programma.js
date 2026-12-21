@@ -4,6 +4,7 @@
   var lijst = document.querySelector('[data-programmaladder]');
   var beeld = document.querySelector('[data-programmabeeld]');
   var beeldImg = document.querySelector('[data-programmabeeld-img]');
+  var beeldLink = document.querySelector('[data-programmabeeld-link]');
   var volgendeTitel = document.querySelector('[data-volgende-titel]');
   if (!lijst) return;
 
@@ -11,8 +12,8 @@
   var engels = document.documentElement.lang.toLowerCase().indexOf('en') === 0;
   var taal = engels ? 'en-GB' : 'nl-NL';
   var woorden = engels
-    ? {film: 'Film', event: 'Event', loading: 'Loading the programme…', empty: 'No current or upcoming films or events have been announced yet.', error: 'The programme is temporarily unavailable.'}
-    : {film: 'Film', event: 'Event', loading: 'Agenda wordt geladen…', empty: 'Er zijn nog geen actuele of toekomstige films of events aangekondigd.', error: 'De agenda is tijdelijk niet bereikbaar.'};
+    ? {film: 'Film', event: 'Event', loading: 'Loading the programme…', empty: 'No current or upcoming films or events have been announced yet.', error: 'The programme is temporarily unavailable.', tickets: 'Tickets', free: 'Free entry', poster: 'Poster for '}
+    : {film: 'Film', event: 'Event', loading: 'Agenda wordt geladen…', empty: 'Er zijn nog geen actuele of toekomstige films of events aangekondigd.', error: 'De agenda is tijdelijk niet bereikbaar.', tickets: 'Kaarten', free: 'Gratis toegang', poster: 'Poster van '};
 
   function amsterdamNow() {
     var parts = new Intl.DateTimeFormat('en-CA', {
@@ -98,21 +99,48 @@
     return agendaUrl + '/' + String(url).replace(/^\/+/, '');
   }
 
+  // De verhouding (breedte gedeeld door hoogte) die Events bij een geüpload beeld meestuurt; anders 0.
+  function bekendeVerhouding(item) {
+    var image = item.image;
+    return image && image.path && afbeeldingUrl(item) === absoluteUrl(image.path) ? Number(image.ratio) || 0 : 0;
+  }
+
+  /*
+   * Een staande poster is een ontwerp op zich: in een brede strook blijft er alleen een stuk van over. Die staat
+   * daarom helemaal in beeld, in zijn eigen verhouding, met de ladder ernaast. Een liggend beeld houdt de strook.
+   */
+  function zetVorm(ratio) {
+    var staand = ratio > 0 && ratio <= 1;
+    beeld.classList.toggle('is-staand', staand);
+    beeld.parentElement.classList.toggle('heeft-poster', staand);
+    if (staand) beeld.style.setProperty('--ratio', ratio.toFixed(4));
+    beeld.hidden = false;
+  }
+
+  // Elke film en elk event heeft een eigen pagina op deze site; zie programma/index.php.
+  function itemUrl(item) {
+    return (engels ? '/en/programme/' : '/programma/') + encodeURIComponent(item.slug);
+  }
+
   function toonVolgende(item) {
     if (!beeld || !beeldImg || !volgendeTitel || !item) return;
     var url = afbeeldingUrl(item);
     if (!url) return;
-    var vertaling = item.translations && item.translations[engels ? 'en' : 'nl'];
-    volgendeTitel.textContent = vertaling && vertaling.title ? vertaling.title : item.title || '';
-    beeldImg.addEventListener('error', function () { beeld.hidden = true; }, {once: true});
+    volgendeTitel.textContent = titelVan(item);
+    beeldImg.addEventListener('error', function () {
+      beeld.hidden = true;
+      beeld.parentElement.classList.remove('heeft-poster');
+    }, {once: true});
+    beeldImg.addEventListener('load', function () { zetVorm(beeldImg.naturalWidth / beeldImg.naturalHeight); }, {once: true});
     beeldImg.src = url;
-    beeld.hidden = false;
+    if (beeldLink && item.slug) beeldLink.href = itemUrl(item);
+    if (bekendeVerhouding(item)) zetVorm(bekendeVerhouding(item));
 
     var voorkeur = window.matchMedia('(prefers-reduced-motion: reduce)');
     var frame = 0;
     function tekenParallax() {
       frame = 0;
-      if (voorkeur.matches) {
+      if (voorkeur.matches || beeld.classList.contains('is-staand')) {
         beeldImg.style.transform = 'none';
         return;
       }
@@ -129,6 +157,82 @@
     if (voorkeur.addEventListener) voorkeur.addEventListener('change', planParallax);
     else if (voorkeur.addListener) voorkeur.addListener(planParallax);
     planParallax();
+  }
+
+  function titelVan(item) {
+    var vertaling = item.translations && item.translations[engels ? 'en' : 'nl'];
+    return vertaling && vertaling.title ? vertaling.title : item.title || '';
+  }
+
+  function prijsTekst(item) {
+    if (item.ticketMode === 'free' || item.ticketMode === 'walkin') return woorden.free;
+    var prijzen = (Array.isArray(item.tiers) ? item.tiers : []).map(function (tier) {
+      return parseFloat(String(tier.price).replace(',', '.'));
+    }).filter(function (prijs) { return prijs > 0; }).sort(function (a, b) { return a - b; });
+    if (item.ticketMode !== 'paid' || !prijzen.length) return '';
+    var euro = function (prijs) {
+      return new Intl.NumberFormat(taal, {style: 'currency', currency: 'EUR', minimumFractionDigits: prijs % 1 ? 2 : 0}).format(prijs);
+    };
+    var laagste = prijzen[0], hoogste = prijzen[prijzen.length - 1];
+    return laagste === hoogste ? euro(laagste) : euro(laagste) + ' – ' + euro(hoogste);
+  }
+
+  function element(soort, klasse, tekst) {
+    var el = document.createElement(soort);
+    if (klasse) el.className = klasse;
+    el.textContent = tekst;
+    return el;
+  }
+
+  /* In de schijnwerpers: één film of event met zijn hele poster, de dag groot en de tijden eronder. */
+  function toonUitgelicht(komend) {
+    var blok = document.querySelector('[data-uitgelicht]');
+    if (!blok) return;
+    var gekozen = blok.getAttribute('data-uitgelicht');
+    var metBeeld = komend.filter(function (item) { return item.slug && afbeeldingUrl(item); });
+    var item = metBeeld.filter(function (kandidaat) { return kandidaat.slug === gekozen; })[0] || metBeeld[0];
+    if (!item) return;
+    var momenten = komend.filter(function (moment) { return moment.slug === item.slug; });
+    var deel = function (naam) { return blok.querySelector('[data-uitgelicht-' + naam + ']'); };
+    var datum = function (date, opties) {
+      var delen = date.split('-').map(Number);
+      return new Intl.DateTimeFormat(taal, Object.assign({timeZone: 'UTC'}, opties)).format(new Date(Date.UTC(delen[0], delen[1] - 1, delen[2], 12)));
+    };
+
+    var affiche = deel('affiche');
+    affiche.addEventListener('error', function () { blok.hidden = true; }, {once: true});
+    affiche.alt = woorden.poster + titelVan(item);
+    affiche.src = afbeeldingUrl(item);
+    if (bekendeVerhouding(item)) affiche.style.aspectRatio = String(bekendeVerhouding(item));
+
+    // De dagen groot, zolang ze in één maand vallen; anders alleen de eerste.
+    var dagen = Array.from(new Set(momenten.map(function (moment) { return moment.date; })));
+    var zelfdeMaand = dagen.filter(function (date) { return date.slice(0, 7) === dagen[0].slice(0, 7); }).slice(0, 4);
+    deel('dagen').replaceChildren();
+    zelfdeMaand.forEach(function (date, index) {
+      if (index) deel('dagen').appendChild(element('i', 'dag__punt', '·'));
+      deel('dagen').appendChild(element('span', 'dag', String(Number(date.slice(8)))));
+    });
+    deel('dagen').appendChild(element('span', 'maand', datum(dagen[0], {month: 'long', year: 'numeric'})));
+
+    deel('titel').textContent = titelVan(item);
+    deel('tekst').textContent = String(item.subtitle || '').trim();
+    deel('tekst').hidden = !deel('tekst').textContent;
+
+    var regels = momenten.slice(0, 6).map(function (moment) {
+      return [datum(moment.date, {weekday: 'long', day: 'numeric', month: 'long'}), (moment.time || '').replace(':', '.')];
+    });
+    if (item.venue || item.address) regels.push([item.venue || item.address, item.venue ? item.address || '' : '']);
+    if (prijsTekst(item)) regels.push([woorden.tickets, prijsTekst(item)]);
+    deel('tijden').replaceChildren.apply(deel('tijden'), regels.map(function (regel) {
+      var li = document.createElement('li');
+      li.appendChild(element('span', '', regel[0]));
+      li.appendChild(element('span', '', regel[1]));
+      return li;
+    }));
+
+    blok.href = itemUrl(item);
+    blok.hidden = false;
   }
 
   function status(tekst) {
@@ -148,13 +252,10 @@
     item = komendeVoorstellingen[0];
 
     isEvent = isEchtEvent(item);
-    var vertaling = item.translations && item.translations[engels ? 'en' : 'nl'];
-    var titel = vertaling && vertaling.title ? vertaling.title : item.title;
+    var titel = titelVan(item);
     if (!titel) return null;
 
-    var url = isEvent
-      ? agendaUrl + '/e/' + encodeURIComponent(item.slug)
-      : agendaUrl + '/#film/' + encodeURIComponent(item.slug);
+    var url = itemUrl(item);
     var li = document.createElement('li');
     li.className = 'programma-ladder__item';
     var link = document.createElement('a');
@@ -238,6 +339,7 @@
         }
       });
       toonVolgende(eerstvolgende);
+      toonUitgelicht(items.filter(function (item) { return isKomend(item, nu); }));
       if (!lijst.children.length) status(woorden.empty);
       lijst.setAttribute('aria-busy', 'false');
     })

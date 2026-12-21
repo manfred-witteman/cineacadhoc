@@ -9,6 +9,7 @@ index.html                  Nederlandse voorpagina
 en/index.html               Engelse voorpagina
 kerstmarkt/index.html       Vintage Winter Market, Nederlands
 en/winter-market/index.html Vintage Winter Market, Engels
+programma/                  De pagina van elke film en elk event, in vier talen
 aanvraag/                   Formulier om de ruimte aan te vragen
 404.html                    Eigen foutpagina
 stijl.css                   Alle opmaak, gedeeld door alle pagina's
@@ -17,13 +18,14 @@ beeld/                      Affiche, favicon en de deelplaatjes (og)
 fonts/                      jost.woff2 en mono.woff2 (zie fonts/README.md)
 nieuwsbrief/                Aan- en afmelden, beheer
 robots.txt, sitemap.xml     Voor zoekmachines
-.htaccess                   Wijst 404.html aan en zet caching voor fonts
+.htaccess                   Adressen van de programmapagina's, 404.html en caching
 DESIGN.md                   Waarom de site eruitziet zoals hij eruitziet
 ```
 
 Losse HTML-bestanden, geen bouwstap, geen afhankelijkheden. De opmaak staat
 niet meer in de pagina's zelf maar in `stijl.css`; de beweging in `beweging.js`.
-Een pagina wijzigen is dus: de HTML aanpassen, opslaan, verversen.
+Een pagina wijzigen is dus: de HTML aanpassen, opslaan, verversen. Alleen
+`programma/` en `nieuwsbrief/` zijn PHP.
 
 **Pas bij elke wijziging beide talen aan.** De Nederlandse en Engelse pagina's
 hebben dezelfde structuur en dezelfde klassen; alleen de tekst verschilt.
@@ -55,7 +57,9 @@ De pagina's verwijzen naar `/stijl.css` en `/beweging.js`, dus openen met
 python3 -m http.server 8000
 ```
 
-Daarna staat de site op `http://localhost:8000`.
+Daarna staat de site op `http://localhost:8000`. De pagina van een film of event is
+PHP; start daarvoor `php -S localhost:8000`. Bestellen kan vanaf dat adres niet, want
+Events neemt alleen bestellingen aan van de echte site.
 
 ## Online zetten (Plesk)
 
@@ -100,9 +104,38 @@ vertaling beschikbaar is. Meerdaagse events zonder filmvink worden één keer
 getoond met een datumbereik en het event-icoon; filmevents houden hun film-icoon
 en afzonderlijke voorstellingsregels.
 
-De uitgelichte aankondiging blijft een handmatig gekozen uitzondering in de
-sectie “Uitgelicht”. Pas die aankondiging in `index.html` en `en/index.html`
-samen aan.
+Is het beeld van dat eerstvolgende item een staande poster, dan staat die
+helemaal in beeld, in zijn eigen verhouding, met de ladder ernaast. De
+verhouding komt uit de agenda van Events, of uit het beeld zelf als Events
+haar niet meestuurt. Een liggend beeld houdt de horizontale strook.
+
+In “Uitgelicht” staat vanzelf het eerstvolgende item met een poster: het hele
+affiche, de dag groot, de tijden, de zaal en de prijs. Wil je zelf kiezen, zet
+dan de naam uit het adres op Events in `data-uitgelicht="…"`, in `index.html`
+én in `en/index.html`. Is dat item geweest, dan neemt het eerstvolgende het over.
+
+## De pagina van een film of event
+
+Elke film en elk event heeft een eigen pagina op deze site: `/programma/naam`, met
+`/en/programme/naam`, `/sv/programme/naam` en `/ru/programme/naam` ernaast. De naam is
+die uit het adres op Events. Er is niets aan te maken of bij te houden: alles komt uit de
+agenda van Events, waar je een film of event invoert. Het maakt niet uit of het een film,
+een concert, een festival of iets anders is; alleen een paar woorden verschillen.
+
+- `programma/index.php` bouwt de pagina, met de titel, de tekst en het beeld die
+  WhatsApp en Google laten zien. De agenda blijft een halve minuut bewaard. Is Events
+  even weg, dan blijft het laatste antwoord nog een dag staan.
+- `programma/agenda.php` haalt de agenda op en bevat alle woorden in vier talen.
+  Ontbreekt een vertaling van een event, dan staat er de tekst zoals die is ingevoerd.
+- `programma/pagina.js` doet de trailer en het bestellen. De bestelling gaat rechtstreeks
+  naar Events: daar blijven de kaarten, de betaling en de mail. Na het betalen komt de
+  bezoeker terug op deze pagina. YouTube en Vimeo laden pas als iemand op spelen drukt.
+- Een staande poster staat helemaal in beeld; een liggend beeld wordt een strook.
+- Na afloop blijft de pagina bestaan, met “Geweest” in plaats van een knop.
+
+Events laat deze site toe in `public/api/index.php` van de Events-repo
+(`HOOFDSITE_ADRESSEN` en `HOOFDSITE_ROUTES`). Zet een wijziging aan beide kanten altijd
+eerst op Events live en daarna hier. De stempels (`?v=`) van deze pagina rekent PHP zelf uit.
 
 ## Bronnen geschiedenis
 

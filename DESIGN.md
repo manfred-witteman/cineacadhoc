@@ -117,6 +117,17 @@ de rustbeweging van het concept, niet een decoratieve wiebel. Uit bij
 07 voet       [ CINEAC, zo groot als de regel toelaat       ]   zwart
 ```
 
+De pagina van een film of event (`programma/`) volgt hetzelfde ritme:
+
+```
+01 film       [ poster, heel | TITEL, dag groot, kaarten  ]   zwart
+02 over       [ kop          | tekst ] [ trailer ]            wit
+03 voet
+```
+
+Het affiche staat daar in kleur, net als op de marktpagina: het is er de hoofdzaak.
+Het bestelformulier is een witte kaart op het zwart, onder de dag waar het bij hoort.
+
 Elke sectiegrens krijgt een `.kier`: de sprocketband tussen twee beelden.
 
 ## Telefoon (390px)

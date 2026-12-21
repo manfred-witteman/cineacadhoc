@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cineac Amsterdam – the newsreel theatre on Reguliersbreestraat</title>
-<meta name="description" content="Jan Duiker’s 1934 newsreel theatre at Reguliersbreestraat 31, across from Tuschinski. Fifty seats, films about what is happening now, and a conversation afterwards.">
+<meta name="description" content="Film, music and culture in Jan Duiker’s 1934 theatre at Reguliersbreestraat 31, across from Tuschinski. An Amsterdam neighbourhood house with fifty seats.">
 <meta name="theme-color" content="#080808">
 <link rel="canonical" href="https://www.cineac.amsterdam/en/">
 <link rel="alternate" hreflang="nl" href="https://www.cineac.amsterdam/">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="Cineac Amsterdam">
 <meta property="og:title" content="Cineac Amsterdam – the newsreel theatre on Reguliersbreestraat">
-<meta property="og:description" content="Fifty seats in Jan Duiker’s 1934 building. Films about what is happening now, and we talk about them afterwards.">
+<meta property="og:description" content="Film, music and culture in Jan Duiker’s 1934 theatre. A warm Amsterdam neighbourhood house: come in and pull up a chair.">
 <meta property="og:url" content="https://www.cineac.amsterdam/en/">
 <meta property="og:image" content="https://www.cineac.amsterdam/beeld/og-en.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/beeld/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/stijl.css?v=9db4fe22">
+<link rel="stylesheet" href="/stijl.css?v=6264ecc4">
 <script>
 /* Voor de eerste schildering: mag er beweging zijn, en komen we van een andere
    pagina van deze site? Dan staan de bladen van de sluiter al dicht. */
@@ -200,7 +200,7 @@
         </h1>
       </div>
       <div class="poort__naast">
-        <p class="poort__intro" data-toon="op">Fifty seats in Jan Duiker’s newsreel theatre. We show films about what is happening now, and afterwards we talk about them.</p>
+        <p class="poort__intro" data-toon="op">Film, music and culture in Jan Duiker’s theatre. A warm Amsterdam neighbourhood house: come in and pull up a chair.</p>
         <a class="button" href="#programma">
           <span class="vul" aria-hidden="true"></span>
           <span class="door"><span>See the programme</span><span aria-hidden="true">See the programme</span></span>
@@ -222,7 +222,7 @@
         </h2>
       </div>
       <figure class="programma-ladder__beeld" data-programmabeeld hidden>
-        <img data-programmabeeld-img alt="" decoding="async">
+        <a class="programma-ladder__beeldlink" data-programmabeeld-link tabindex="-1" aria-hidden="true"><img data-programmabeeld-img alt="" decoding="async"></a>
         <figcaption class="programma-ladder__bijschrift"><span>Up next</span><strong data-volgende-titel></strong></figcaption>
       </figure>
       <ol class="programma-ladder__lijst" data-programmaladder aria-live="polite" aria-busy="true">
@@ -296,24 +296,17 @@
       </div>
 
 
-      <a class="aankondiging" href="/en/winter-market/" data-toon="op">
-        <figure class="aankondiging__affiche">
-          <img src="/beeld/wintermarkt-affiche.webp" width="1072" height="1492" alt="Poster for the Vintage Winter Market at the Cineac, 18, 19 and 20 December 2026, free entry." loading="lazy" decoding="async">
-        </figure>
+      <!-- Gevuld door programma.js: het eerstvolgende met een poster. Zelf kiezen kan met de naam uit het
+           adres op Events, bijvoorbeeld data-uitgelicht="tarkovsky-s-andrei-rublev". -->
+      <a class="aankondiging" data-uitgelicht="" data-toon="op" hidden>
+        <figure class="aankondiging__affiche"><img data-uitgelicht-affiche alt="" decoding="async"></figure>
         <div>
-          <p class="aankondiging__dagen">
-            <span class="dag">18</span><i class="dag__punt">·</i><span class="dag">19</span><i class="dag__punt">·</i><span class="dag">20</span>
-            <span class="maand">December 2026</span>
-          </p>
-          <h3 class="titel aankondiging__titel">Vintage Winter Market</h3>
-          <p class="body aankondiging__tekst">On the last weekend before Christmas the hall is full of stalls: vintage clothing, vinyl, brocante, Swedish furniture, Soviet art, ceramics and handmade work. There is music, there is food and there is mulled wine. Free entry.</p>
-          <ul class="tijden">
-            <li><span>Friday 18</span><span>11.00 – 20.00</span></li>
-            <li><span>Saturday 19</span><span>11.00 – 20.00</span></li>
-            <li><span>Sunday 20</span><span>11.00 – 20.00</span></li>
-          </ul>
+          <p class="aankondiging__dagen" data-uitgelicht-dagen></p>
+          <h3 class="titel aankondiging__titel" data-uitgelicht-titel></h3>
+          <p class="body aankondiging__tekst" data-uitgelicht-tekst></p>
+          <ul class="tijden" data-uitgelicht-tijden></ul>
           <span class="aankondiging__meer">
-            <span class="door"><span>Who is there and all the times</span><span aria-hidden="true">Who is there and all the times</span></span>
+            <span class="door"><span>Tickets and all details</span><span aria-hidden="true">Tickets and all details</span></span>
             <svg class="pijl" width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 4.5h11.3M7.9 1l3.6 3.5L7.9 8"/></svg>
           </span>
         </div>
@@ -465,6 +458,6 @@
 </footer>
 
 <script src="/beweging.js" defer></script>
-<script src="/programma.js?v=9d487269" defer></script>
+<script src="/programma.js?v=81109afb" defer></script>
 </body>
 </html>
