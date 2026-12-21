@@ -93,7 +93,7 @@ function nb_base(): string {
 
 function h(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
-function lang_of(?string $l): string { return $l === 'en' ? 'en' : 'nl'; }
+function lang_of(?string $l): string { return in_array(strtolower((string)$l), ['en', 'ru', 'sv'], true) ? 'en' : 'nl'; }
 
 function clean_name(string $n): string {
     $n = trim(preg_replace('/\s+/u', ' ', strip_tags($n)));
