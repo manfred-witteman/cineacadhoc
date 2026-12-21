@@ -216,6 +216,8 @@
     deel('dagen').appendChild(element('span', 'maand', datum(dagen[0], {month: 'long', year: 'numeric'})));
 
     deel('titel').textContent = titelVan(item);
+    // De maat van de titel volgt het langste woord, zodat er nooit een woord doormidden hoeft.
+    deel('titel').style.setProperty('--woord', String(Math.max.apply(null, titelVan(item).split(/[\s-]+/).map(function (woord) { return woord.length; }))));
     deel('tekst').textContent = String(item.subtitle || '').trim();
     deel('tekst').hidden = !deel('tekst').textContent;
 

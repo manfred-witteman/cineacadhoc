@@ -13,12 +13,23 @@ if (!$s) {
         '<p>Deze link werkt niet (meer). Meld je opnieuw aan via de site, of mail naar <a href="mailto:cineacamsterdam@gmail.com">cineacamsterdam@gmail.com</a>.</p>');
 }
 
+$welkom = false;
 if ($s['status'] !== 'confirmed') {
-    db()->prepare("UPDATE subscribers SET status='confirmed', confirmed_at=?, unsubscribed_at=NULL WHERE id=?")
-        ->execute([now(), $s['id']]);
+    // De statusvoorwaarde maakt bevestigen atomair. Als dezelfde link kort na
+    // elkaar wordt geopend, alleen het eerste verzoek verstuurt de welkomstmail.
+    $bevestig = db()->prepare("UPDATE subscribers SET status='confirmed', confirmed_at=?, unsubscribed_at=NULL WHERE id=? AND status <> 'confirmed'");
+    $bevestig->execute([now(), $s['id']]);
+    if ($bevestig->rowCount() > 0) {
+        $s['status'] = 'confirmed';
+        $s['confirmed_at'] = now();
+        $s['unsubscribed_at'] = null;
+        // Stuur de nieuwste mailing voor deze taal. De aflevering wordt in
+        // deliveries vastgelegd, zodat mislukte pogingen beheer ze kan hervatten.
+        $welkom = stuurActueleMailing($s);
+    }
 }
 
 if ($s['lang'] === 'en') {
-    page('You are on the list', '<p>Thank you. We will keep you posted on the programme at the Cineac.</p>', 'en');
+    page('You are on the list', '<p>Thank you. We will keep you posted on the programme at the Cineac.</p>' . ($welkom ? '<p>The latest newsletter is on its way.</p>' : ''), 'en');
 }
-page('Je staat op de lijst', '<p>Dank je. We houden je op de hoogte van het programma in de Cineac.</p>');
+page('Je staat op de lijst', '<p>Dank je. We houden je op de hoogte van het programma in de Cineac.</p>' . ($welkom ? '<p>De nieuwste nieuwsbrief is onderweg.</p>' : ''));

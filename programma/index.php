@@ -338,7 +338,7 @@ $woordLengte = max(array_map('mb_strlen', preg_split('/[\s\-]+/u', $titel) ?: [$
     <span class="korrel" aria-hidden="true"></span>
     <div class="wrap over__in">
 <?php if ($tekstBeneden): ?>
-      <h2 class="titel over__titel" data-toon="regels"><span><?= $h($kopregels[0]) ?></span><span><?= $h($kopregels[1]) ?></span></h2>
+      <h2 class="titel over__titel" style="--woord: <?= max(array_map('mb_strlen', preg_split('/\s+/u', implode(' ', $kopregels)))) ?>" data-toon="regels"><span><?= $h($kopregels[0]) ?></span><span><?= $h($kopregels[1]) ?></span></h2>
       <div class="body over__tekst" data-toon="op">
         <?= tekstHtml($tekst['tekst']) . "\n" ?>
       </div>

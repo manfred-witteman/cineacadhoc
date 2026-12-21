@@ -1138,6 +1138,7 @@ html.beweegt .lamp.blad .halo {
 }
 .prog__titel {
   margin-top: calc(var(--u) * 2);
+  font-size: min(var(--t-xl), 9.6vw); /* "schijnwerpers." past zo ook op een telefoon van 320 breed */
 }
 /* De actuele agenda vervangt het vroegere Amsterdam-beeld en blijft bovenaan. */
 .programma-ladder-sectie__in {
@@ -1528,9 +1529,14 @@ html.beweegt .lamp.blad .halo {
   color: var(--mute);
   margin-left: 0.9em;
 }
+.aankondiging > div {
+  container-type: inline-size;
+}
+/* De maat volgt het langste woord (--woord, uit programma.js), net als op de pagina van een film. */
 .aankondiging__titel {
   margin-top: calc(var(--u) * 2.5);
-  font-size: var(--t-l);
+  font-size: min(var(--t-l), calc(100cqi / (var(--woord, 10) * 0.74)));
+  text-wrap: balance;
 }
 .aankondiging__tekst {
   margin-top: calc(var(--u) * 2);
@@ -2639,8 +2645,17 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
   gap: calc(var(--u) * 6) var(--gutter);
   align-items: start;
 }
+/* Ook deze kop volgt zijn langste woord: "evenemanget." is een stuk breder dan "film.". */
+.over__in {
+  container-type: inline-size;
+}
 .over__titel {
   grid-column: 1 / 6;
+  font-size: min(var(--t-xl), calc(var(--kolom, 39cqi) / (var(--woord, 7) * 0.74)));
+}
+/* De Ф steekt boven en onder uit en raakte de regel erboven. */
+.over__titel:lang(ru) {
+  line-height: 1.06;
 }
 .over__tekst {
   grid-column: 6 / -1;
@@ -2772,6 +2787,9 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
   .over__tekst {
     grid-column: 1 / -1;
     padding-left: 0;
+  }
+  .over__titel {
+    --kolom: 100cqi;
   }
   .film.is-staand .film__beeld {
     position: static;
@@ -2962,14 +2980,14 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
 }
 
 /* Een kop breekt nooit midden in een woord: MIDDERNAC/HT is geen typografie.
-   De maten hieronder zijn zo gekozen dat het langste woord in zijn kolom past.
-   Lukt dat op een heel smal scherm toch niet, dan breekt het woord op een
-   echte lettergreepgrens, met koppelteken. */
+   Ook niet met een koppelteken: hyphens: auto breekt een woord ook af als het
+   gewoon op de volgende regel past (ANDREI RU-BLEV). De maten zijn zo gekozen
+   dat het langste woord in zijn kolom past, vanaf een scherm van 320 breed. */
 .titel,
 .kaart__titel,
 .voet__merk {
   overflow-wrap: normal;
-  hyphens: auto;
+  hyphens: manual;
 }
 /* Kraamnamen komen van buiten en mogen wel hard breken. */
 .kramen b {

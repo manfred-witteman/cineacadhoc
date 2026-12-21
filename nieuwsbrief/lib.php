@@ -167,6 +167,33 @@ function unsubscribe_headers(array $s): array {
     ];
 }
 
+// Stuur een nieuwe bevestigde abonnee de nieuwste mailing die voor diens taal
+// is bedoeld. Dezelfde deliveryregistratie wordt ook door beheer.php gebruikt,
+// zodat mislukte verzendingen daar opnieuw geprobeerd kunnen worden.
+function stuurActueleMailing(array $subscriber): bool {
+    if (($subscriber['status'] ?? '') !== 'confirmed') return false;
+
+    $db = db();
+    $st = $db->prepare("SELECT * FROM mailings WHERE audience = 'all' OR audience = ? ORDER BY id DESC LIMIT 1");
+    $st->execute([$subscriber['lang'] === 'en' ? 'en' : 'nl']);
+    $mailing = $st->fetch();
+    if (!$mailing) return false;
+
+    $done = $db->prepare('SELECT ok FROM deliveries WHERE mailing_id=? AND subscriber_id=?');
+    $done->execute([$mailing['id'], $subscriber['id']]);
+    if ((int)$done->fetchColumn() === 1) return false;
+
+    $ok = nb_mail(
+        $subscriber['email'],
+        personalise($mailing['subject'], $subscriber),
+        personalise($mailing['body'], $subscriber) . mailing_footer($subscriber),
+        unsubscribe_headers($subscriber)
+    );
+    $record = $db->prepare('INSERT OR REPLACE INTO deliveries (mailing_id, subscriber_id, sent_at, ok) VALUES (?, ?, ?, ?)');
+    $record->execute([$mailing['id'], $subscriber['id'], now(), $ok ? 1 : 0]);
+    return $ok;
+}
+
 /* ---------- pagina's ---------- */
 
 function page(string $title, string $html, string $lang = 'nl'): never {
