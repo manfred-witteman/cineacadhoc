@@ -62,6 +62,7 @@ function db(): PDO {
             id INTEGER PRIMARY KEY,
             subject TEXT NOT NULL,
             body TEXT NOT NULL,
+            body_html TEXT NOT NULL DEFAULT '',
             audience TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
@@ -73,6 +74,10 @@ function db(): PDO {
             PRIMARY KEY (mailing_id, subscriber_id)
         );
     ");
+    $mailingColumns = array_column($pdo->query('PRAGMA table_info(mailings)')->fetchAll(), 'name');
+    if (!in_array('body_html', $mailingColumns, true)) {
+        $pdo->exec("ALTER TABLE mailings ADD COLUMN body_html TEXT NOT NULL DEFAULT ''");
+    }
     return $pdo;
 }
 
@@ -120,6 +125,28 @@ function nb_mail(string $to, string $subject, string $body, array $extra = []): 
         implode("\r\n", $headers), '-f' . NB_FROM_EMAIL);
 }
 
+function nb_mail_html(string $to, string $subject, string $body, string $html, array $extra = []): bool {
+    if (getenv('CINEAC_MAIL_LOG')) {
+        file_put_contents(getenv('CINEAC_MAIL_LOG'),
+            "TO: $to\nSUBJECT: $subject\n" . implode("\n", $extra) . "\n\nTEXT\n$body\n\nHTML\n$html\n=====\n", FILE_APPEND);
+        return true;
+    }
+    $boundary = 'cineac-' . bin2hex(random_bytes(16));
+    $headers = array_merge([
+        'From: ' . mb_encode_mimeheader(NB_FROM_NAME, 'UTF-8', 'Q') . ' <' . NB_FROM_EMAIL . '>',
+        'Reply-To: ' . NB_FROM_EMAIL,
+        'MIME-Version: 1.0',
+        'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
+        'Message-ID: <' . bin2hex(random_bytes(12)) . '@cineac.amsterdam>',
+    ], $extra);
+    $message = '--' . $boundary . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($body))
+        . '--' . $boundary . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($html))
+        . '--' . $boundary . "--\r\n";
+    return mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'Q'), $message, implode("\r\n", $headers), '-f' . NB_FROM_EMAIL);
+}
+
 function signature(): string {
     return "Cineac Amsterdam\nReguliersbreestraat 31\nwww.cineac.amsterdam";
 }
@@ -159,6 +186,35 @@ function mailing_footer(array $s): string {
         : "\n\n--\nJe krijgt deze mail omdat je op de hoogte wilt blijven van het programma van de Cineac.\nAfmelden: $url";
 }
 
+function mailing_html_footer(array $s): string {
+    $url = nb_base() . '/afmelden.php?t=' . rawurlencode((string)($s['token'] ?? ''));
+    $language = ($s['lang'] ?? 'nl') === 'en';
+    $reason = $language
+        ? 'You are receiving this because you asked to be kept posted on the Cineac programme.'
+        : 'Je krijgt deze mail omdat je op de hoogte wilt blijven van het programma van de Cineac.';
+    $unsubscribe = $language ? 'Unsubscribe' : 'Afmelden';
+    return '<div style="margin-top:24px;padding-top:14px;border-top:1px solid #ccc;font:12px/1.5 Arial,sans-serif;color:#666">'
+        . '<p style="margin:0 0 8px">' . h($reason) . '</p>'
+        . '<p style="margin:0"><a href="' . h($url) . '" style="color:#555;text-decoration:underline">' . h($unsubscribe) . '</a></p>'
+        . '</div>';
+}
+
+function mailing_send_to(array $subscriber, string $subject, string $body, string $bodyHtml = ''): bool {
+    $subject = personalise($subject, $subscriber);
+    $text = personalise($body, $subscriber) . mailing_footer($subscriber);
+    if (trim($bodyHtml) === '') return nb_mail($subscriber['email'], $subject, $text, unsubscribe_headers($subscriber));
+
+    $name = trim((string)($subscriber['name'] ?? ''));
+    $html = $name !== '' ? str_replace('{naam}', h($name), $bodyHtml) : preg_replace('/ ?\{naam\}/u', '', $bodyHtml);
+    $unsubscribeUrl = nb_base() . '/afmelden.php?t=' . rawurlencode((string)($subscriber['token'] ?? ''));
+    $hasUnsubscribeLink = str_contains($html, '{{unsubscribe_url}}') || str_contains($html, '{$unsubscribe}');
+    $html = str_replace('{{unsubscribe_url}}', h($unsubscribeUrl), $html);
+    // Older HTML exported by the Events editor used the provider-neutral placeholder.
+    $html = str_replace('{$unsubscribe}', h($unsubscribeUrl), $html);
+    if (!$hasUnsubscribeLink) $html .= mailing_html_footer($subscriber);
+    return nb_mail_html($subscriber['email'], $subject, $text, $html, unsubscribe_headers($subscriber));
+}
+
 function unsubscribe_headers(array $s): array {
     $url = nb_base() . '/afmelden.php?t=' . $s['token'];
     return [
@@ -183,12 +239,7 @@ function stuurActueleMailing(array $subscriber): bool {
     $done->execute([$mailing['id'], $subscriber['id']]);
     if ((int)$done->fetchColumn() === 1) return false;
 
-    $ok = nb_mail(
-        $subscriber['email'],
-        personalise($mailing['subject'], $subscriber),
-        personalise($mailing['body'], $subscriber) . mailing_footer($subscriber),
-        unsubscribe_headers($subscriber)
-    );
+    $ok = mailing_send_to($subscriber, (string)$mailing['subject'], (string)$mailing['body'], (string)($mailing['body_html'] ?? ''));
     $record = $db->prepare('INSERT OR REPLACE INTO deliveries (mailing_id, subscriber_id, sent_at, ok) VALUES (?, ?, ?, ?)');
     $record->execute([$mailing['id'], $subscriber['id'], now(), $ok ? 1 : 0]);
     return $ok;

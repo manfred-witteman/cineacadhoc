@@ -90,8 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'test' || $action === 'send') {
         $subject = trim($_POST['subject'] ?? '');
         $body = str_replace("\r\n", "\n", trim($_POST['body'] ?? ''));
+        $bodyHtml = trim((string)($_POST['body_html'] ?? ''));
+        if (strlen($bodyHtml) > 250000) { flash('De HTML-opmaak is te groot (maximaal 250 KB).'); back(); }
         $aud = in_array($_POST['audience'] ?? '', ['all', 'nl', 'en'], true) ? $_POST['audience'] : 'all';
-        $_SESSION['draft'] = compact('subject', 'body', 'aud');
+        $_SESSION['draft'] = compact('subject', 'body', 'bodyHtml', 'aud');
         if ($subject === '' || $body === '') { flash('Onderwerp en tekst zijn allebei nodig.'); back(); }
 
         if ($action === 'test') {
@@ -101,13 +103,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Geen [TEST] in het onderwerp als het naar een spamtester gaat: die moet de echte mail zien.
             $prefix = $to === NB_ADMIN_EMAIL ? '[TEST] ' : '';
             $fake = ['name' => 'Manfred', 'lang' => $aud === 'en' ? 'en' : 'nl', 'token' => 'test', 'email' => $to];
-            $ok = nb_mail($to, $prefix . personalise($subject, $fake), personalise($body, $fake) . mailing_footer($fake), unsubscribe_headers($fake));
+            $ok = mailing_send_to($fake, $prefix . $subject, $body, $bodyHtml);
             flash($ok ? 'Testmail verstuurd naar ' . $to . '.' : 'Testmail kon niet worden verstuurd.');
             back();
         }
 
         if (empty($_POST['zeker'])) { flash('Vink eerst aan dat je het zeker weet.'); back(); }
-        $db->prepare('INSERT INTO mailings (subject, body, audience, created_at) VALUES (?, ?, ?, ?)')->execute([$subject, $body, $aud, now()]);
+        $db->prepare('INSERT INTO mailings (subject, body, body_html, audience, created_at) VALUES (?, ?, ?, ?, ?)')->execute([$subject, $body, $bodyHtml, $aud, now()]);
         $mid = (int)$db->lastInsertId();
         [$sent, $failed] = run_mailing($mid);
         unset($_SESSION['draft']);
@@ -140,7 +142,7 @@ function run_mailing(int $mid): array {
     foreach (recipients($m['audience']) as $s) {
         $done->execute([$mid, $s['id']]);
         if ((int)$done->fetchColumn() === 1) continue;
-        $ok = nb_mail($s['email'], personalise($m['subject'], $s), personalise($m['body'], $s) . mailing_footer($s), unsubscribe_headers($s));
+        $ok = mailing_send_to($s, (string)$m['subject'], (string)$m['body'], (string)($m['body_html'] ?? ''));
         $rec->execute([$mid, $s['id'], now(), $ok ? 1 : 0]);
         $ok ? $sent++ : $failed++;
         usleep(150000);
@@ -185,13 +187,15 @@ if ($stale > 0) {
 }
 
 // Mailing opstellen
-$d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'aud' => 'all'];
+$d = $_SESSION['draft'] ?? ['subject' => '', 'body' => '', 'bodyHtml' => '', 'aud' => 'all'];
 $opt = fn($v, $l) => '<option value="' . $v . '"' . ($d['aud'] === $v ? ' selected' : '') . ">$l</option>";
 $html .= '<h2>Mail versturen</h2><form method="post">' . $csrf
     . '<label for="subject">Onderwerp</label><input id="subject" name="subject" value="' . h($d['subject']) . '">'
     . '<label for="body">Tekst</label><textarea id="body" name="body">' . h($d['body']) . '</textarea>'
     . '<p class="note">Schrijf {naam} waar de naam moet komen; wie geen naam heeft opgegeven, krijgt "Hallo," in plaats van "Hallo {naam},". '
     . 'Een afmeldlink komt er vanzelf onder.</p>'
+    . '<label for="body_html">HTML-opmaak (optioneel)</label><textarea id="body_html" name="body_html" style="min-height:16rem;font-family:ui-monospace,monospace">' . h($d['bodyHtml'] ?? '') . '</textarea>'
+    . '<p class="note">Plak hier de HTML uit Beheer → film → Nieuwsbrief → Kopieer voor Cineac. De mail krijgt daarnaast een tekstversie en een persoonlijke afmeldlink.</p>'
     . '<label for="audience">Aan</label><select id="audience" name="audience">'
     . $opt('all', "Iedereen ({$c['confirmed']})") . $opt('nl', "Alleen Nederlands ({$c['nl']})") . $opt('en', "Alleen Engels ({$c['en']})") . '</select>'
     . '<label for="test_to">Testmail naar</label><div class="row" style="margin-top:0"><input id="test_to" name="test_to" type="email" style="flex:1 1 18rem;width:auto" value="' . h($_SESSION['test_to'] ?? NB_ADMIN_EMAIL) . '">'
