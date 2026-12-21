@@ -70,7 +70,7 @@ $groot = array_slice(array_values(array_filter($dagen, static function ($d) use 
 $basis = 'https://www.cineac.amsterdam';
 $zin = preg_replace('/\s+/u', ' ', zonderEmoji($tekst['tekst']));
 $omschrijving = trim(ucfirst(dagTekst($m['date'], $taal)) . ', ' . tijdTekst((string)$m['time'], $taal) . '. ' . ($ondertitel !== '' ? $ondertitel . '. ' : '') . $zin);
-if (mb_strlen($omschrijving) > 200) $omschrijving = rtrim(mb_substr($omschrijving, 0, 197)) . '…';
+$omschrijving = kortAf($omschrijving, 200);
 $talen = array_values(array_filter(['nl', 'en', 'sv', 'ru'], static function ($t) use ($m, $taal) {
     return in_array($t, ['nl', 'en', $taal], true) || is_array($m['translations'][$t] ?? null);
 }));

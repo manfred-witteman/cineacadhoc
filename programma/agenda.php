@@ -186,6 +186,17 @@ function tekstHtml(string $tekst): string {
     }, $blokken));
 }
 
+/** Kort een tekst in tot hoogstens $max tekens, liefst op het eind van een zin en anders tussen twee woorden. */
+function kortAf(string $tekst, int $max): string {
+    if (mb_strlen($tekst) <= $max) return $tekst;
+    $kop = mb_substr($tekst, 0, $max + 1);
+    // Een punt na een voorletter (A. Tarkovski) is geen einde van een zin.
+    if (preg_match('/^(.{60,}(?<![\s(.]\p{L})[.!?…]["\'»”’)]?)(?=\s)/us', $kop, $m)) return $m[1];
+    $kop = mb_substr($kop, 0, $max);
+    $spatie = mb_strrpos($kop, ' ');
+    return preg_replace('/[\s,;:–-]+$/u', '', $spatie ? mb_substr($kop, 0, $spatie) : mb_substr($kop, 0, $max - 1)) . '…';
+}
+
 /** De eerste zin of zinnen, voor boven aan de pagina. Geeft ook of daarmee alles al gezegd is. */
 function beginVan(string $tekst, int $max = 170): array {
     $alineas = preg_split('/\R\s*\R/u', trim($tekst)) ?: [];
@@ -199,7 +210,7 @@ function beginVan(string $tekst, int $max = 170): array {
         if ($begin !== '' && mb_strlen($begin) >= 60 && mb_strlen($begin . ' ' . $zin) > $max) break;
         $begin = trim($begin . ' ' . $zin);
     }
-    if (mb_strlen($begin) > $max + 30) $begin = rtrim((string)preg_replace('/\s+\S*$/u', '', mb_substr($begin, 0, $max)), " ,;:–-") . '…';
+    if (mb_strlen($begin) > $max + 30) $begin = kortAf($begin, $max);
     return [$begin, $begin === $vlak && !preg_match('/\R/u', trim($tekst))];
 }
 
