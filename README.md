@@ -131,6 +131,11 @@ een concert, een festival of iets anders is; alleen een paar woorden verschillen
   naar Events: daar blijven de kaarten, de betaling en de mail. Na het betalen komt de
   bezoeker terug op deze pagina. YouTube en Vimeo laden pas als iemand op spelen drukt.
 - Een staande poster staat helemaal in beeld; een liggend beeld wordt een strook.
+- De eerste zin van de tekst staat bovenaan, naast de dag, met “Lees verder”. Past de hele
+  tekst daar, dan vervalt het blok eronder.
+- Regels die met een emoji beginnen (📅 Datum: …) worden een lijst met eigen lijntekens. Welke
+  emoji welk teken krijgt staat in `EMOJI_TEKENS` in `programma/agenda.php`; een onbekende
+  emoji wordt een rood blokje. Midden in een zin blijft een emoji staan, in grijs.
 - Na afloop blijft de pagina bestaan, met “Geweest” in plaats van een knop.
 
 Events laat deze site toe in `public/api/index.php` van de Events-repo

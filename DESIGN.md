@@ -128,6 +128,10 @@ De pagina van een film of event (`programma/`) volgt hetzelfde ritme:
 Het affiche staat daar in kleur, net als op de marktpagina: het is er de hoofdzaak.
 Het bestelformulier is een witte kaart op het zwart, onder de dag waar het bij hoort.
 
+**Tekens.** Geen emoji's: praktische regels krijgen een lijnteken in neonrood, op een raster
+van 24, lijn 1,5, rechte uiteinden, zoals de tekens in het programma. Ze staan in `TEKENS`
+in `programma/agenda.php`.
+
 Elke sectiegrens krijgt een `.kier`: de sprocketband tussen twee beelden.
 
 ## Telefoon (390px)

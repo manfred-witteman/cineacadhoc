@@ -2366,6 +2366,36 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
   flex-wrap: wrap;
   margin-top: calc(var(--u) * 3);
 }
+/* Naast de dag staat het begin van de tekst; is er geen plaats, dan eronder. */
+.film__dagregel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--u) * 2.5) calc(var(--gutter) * 1.5);
+  margin-top: calc(var(--u) * 3);
+}
+.film__dagregel .film__dagen {
+  margin-top: 0;
+}
+.film__begin {
+  flex: 1 1 17rem;
+  max-width: 44ch;
+}
+.film__begin p {
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.film__begin .stil {
+  margin-top: calc(var(--u) * 1);
+}
+.stil--neer .pijl {
+  rotate: 90deg;
+}
+@media (hover: hover) {
+  .stil--neer:hover .pijl {
+    translate: 0 4px;
+  }
+}
 .film__kaarten {
   scroll-margin-top: 92px;
 }
@@ -2619,8 +2649,42 @@ html.beweegt.menu-op .menu a:nth-child(6) { animation-delay: 0.34s; }
 .over__tekst p {
   overflow-wrap: break-word;
 }
-.over__tekst p + p {
+.over__tekst * + p {
   margin-top: 1em;
+}
+/* Regels die met een emoji beginnen: een lijst met eigen lijntekens, getekend zoals die in het programma. */
+.tekens {
+  margin: calc(var(--u) * 3) 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--fg);
+}
+.tekens:last-child {
+  margin-bottom: 0;
+}
+.tekens li {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.75em;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: break-word;
+}
+.teken {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.08em;
+  fill: none;
+  stroke: var(--neon);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.teken--punt {
+  fill: var(--neon);
+}
+.emoji {
+  filter: grayscale(1);
 }
 .over__trailer,
 .over__programma {

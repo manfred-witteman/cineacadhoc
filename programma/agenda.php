@@ -117,6 +117,92 @@ function paginaPad(string $taal, string $slug): string {
     return ($taal === 'nl' ? '/programma/' : '/' . $taal . '/programme/') . $slug;
 }
 
+/** Eigen lijntekens in plaats van emoji's, in dezelfde tekenstijl als de tekens in het programma op de voorpagina. */
+const TEKENS = [
+    'film' => 'M3 4h18v16H3z M7.5 4v16 M16.5 4v16 M3 8h4.5 M3 12h4.5 M3 16h4.5 M16.5 8H21 M16.5 12H21 M16.5 16H21',
+    'dag' => 'M4 6.5h16v14H4z M8 3.5v6 M16 3.5v6 M4 10.5h16 M8 14h2 M14 14h2 M8 17h2',
+    'tijd' => 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M12 7.5V12l3 2',
+    'kaartje' => 'M3 6.5h18V10a2 2 0 0 0 0 4v3.5H3V14a2 2 0 0 0 0-4z M14.5 7v1.5 M14.5 11.25v1.5 M14.5 15.5V17',
+    'plek' => 'M12 21.5l-6.2-8.6a6.8 6.8 0 1 1 12.4 0z M12 8a2 2 0 1 0 0 4a2 2 0 0 0 0-4z',
+    'muziek' => 'M9 18V4.5h10V16 M9 8.5h10 M9 18a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0z M19 16a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0z',
+    'koffie' => 'M4 9h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M16 11h4.5v5H16 M8 3.5V6 M12 3.5V6',
+    'glas' => 'M5 4h14l-7 8.5z M12 12.5v8 M8 20.5h8',
+    'eten' => 'M7 9v11.5 M4 3.5V9h6V3.5 M7 3.5V9 M17.5 20.5v-17c-2.5 1.5-3.5 5-3.5 9h3.5',
+    'gesprek' => 'M3.5 4.5h17V16H11l-4.5 4.5V16h-3z',
+    'mail' => 'M3.5 5.5h17v13h-17z M3.5 6l8.5 7 8.5-7',
+    'telefoon' => 'M7.5 2.5h9v19h-9z M11 18.5h2',
+    'web' => 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z M3.5 12h17 M12 3.5c-4.5 4.5-4.5 12.5 0 17c4.5-4.5 4.5-12.5 0-17z',
+    'mensen' => 'M12 4a3.75 3.75 0 1 0 0 7.5A3.75 3.75 0 0 0 12 4z M4.5 20.5v-2a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v2',
+    'punt' => 'M10 10h4v4h-4z',
+];
+const EMOJI_TEKENS = [
+    'film' => '🎞🎬🎥📽📹🎦', 'dag' => '📅📆🗓', 'tijd' => '⏰⏱⏲🕰⌚⏳⌛', 'kaartje' => '🎟🎫🔖🏷💶💰💵💳', 'plek' => '📍📌🗺🏛🏠🏢🧭',
+    'muziek' => '🎵🎶🎼🎤🎧🎷🎸🎹🎺🎻🥁', 'koffie' => '☕🍵🫖', 'glas' => '🍷🍸🍹🍺🍻🥂🍾', 'eten' => '🍽🍴🍿🍕🥪🍲🥘', 'gesprek' => '💬🗣🗨💭📣📢🎙',
+    'mail' => '✉📧📩📨📬', 'telefoon' => '📱📞☎📲', 'web' => '🌐🔗🌍🌎🌏', 'mensen' => '👥👤👫👪🧑🫂',
+];
+const EMOJI = '(?:[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{231A}\x{231B}\x{23E9}-\x{23FA}][\x{FE0F}\x{1F3FB}-\x{1F3FF}]*(?:\x{200D}[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]\x{FE0F}?)*)';
+
+function zonderEmoji(string $t): string {
+    return trim((string)preg_replace('/\s*' . EMOJI . '+/u', '', $t));
+}
+
+function tekenVoor(string $emoji): string {
+    $eerste = mb_substr($emoji, 0, 1);
+    $code = mb_ord($eerste);
+    if ($code >= 0x1F550 && $code <= 0x1F567) return 'tijd'; // de wijzerplaten van één tot twaalf uur
+    foreach (EMOJI_TEKENS as $teken => $rij) if (mb_strpos($rij, $eerste) !== false) return $teken;
+    return 'punt';
+}
+
+/**
+ * De tekst van een film of event als html. Regels die met een emoji beginnen (📅 Datum: …) worden een lijst met
+ * eigen tekens; alinea's en regeleinden blijven zoals ze zijn ingevoerd.
+ */
+function tekstHtml(string $tekst): string {
+    $h = static function (string $s): string {
+        $s = htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return (string)preg_replace('/' . EMOJI . '+/u', '<span class="emoji">$0</span>', $s);
+    };
+    $blokken = [];
+    foreach (preg_split('/\R\s*\R/u', trim($tekst)) ?: [] as $alinea) {
+        $nieuw = true;
+        foreach (preg_split('/\R/u', trim($alinea)) ?: [] as $regel) {
+            $regel = trim($regel);
+            if ($regel === '') continue;
+            $i = count($blokken) - 1;
+            if (preg_match('/^(' . EMOJI . ')(?:\s*' . EMOJI . ')*\s*(\S.*)$/u', $regel, $m)) {
+                if ($i < 0 || $blokken[$i][0] !== 'lijst') $blokken[++$i] = ['lijst', []];
+                $teken = tekenVoor($m[1]);
+                $blokken[$i][1][] = '<li><svg class="teken teken--' . $teken . '" viewBox="0 0 24 24" aria-hidden="true"><path d="' . TEKENS[$teken] . '"/></svg><span>' . $h($m[2]) . '</span></li>';
+            } else {
+                if ($nieuw || $i < 0 || $blokken[$i][0] !== 'alinea') $blokken[++$i] = ['alinea', []];
+                $blokken[$i][1][] = $h($regel);
+            }
+            $nieuw = false;
+        }
+    }
+    return implode("\n", array_map(static function (array $b): string {
+        return $b[0] === 'lijst' ? '<ul class="tekens">' . implode('', $b[1]) . '</ul>' : '<p>' . implode("<br>\n", $b[1]) . '</p>';
+    }, $blokken));
+}
+
+/** De eerste zin of zinnen, voor boven aan de pagina. Geeft ook of daarmee alles al gezegd is. */
+function beginVan(string $tekst, int $max = 170): array {
+    $alineas = preg_split('/\R\s*\R/u', trim($tekst)) ?: [];
+    $eerste = trim((string)($alineas[0] ?? ''));
+    $eerste = trim((string)(preg_split('/\R(?=\s*' . EMOJI . ')/u', $eerste)[0] ?? '')); // tot aan de eerste regel met een teken
+    if ($eerste === '' || preg_match('/^' . EMOJI . '/u', $eerste)) return ['', false];
+    $vlak = zonderEmoji((string)preg_replace('/\s+/u', ' ', $eerste));
+    $begin = '';
+    foreach (preg_split('/(?<=[.!?…])\s+/u', $vlak) ?: [] as $zin) {
+        // Een punt na een voorletter is geen einde van een zin: onder de 60 tekens lezen we door.
+        if ($begin !== '' && mb_strlen($begin) >= 60 && mb_strlen($begin . ' ' . $zin) > $max) break;
+        $begin = trim($begin . ' ' . $zin);
+    }
+    if (mb_strlen($begin) > $max + 30) $begin = rtrim((string)preg_replace('/\s+\S*$/u', '', mb_substr($begin, 0, $max)), " ,;:–-") . '…';
+    return [$begin, $begin === $vlak && !preg_match('/\R/u', trim($tekst))];
+}
+
 const DAGEN = [
     'nl' => ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'],
     'en' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -165,7 +251,7 @@ function prijsTekst(array $m, string $taal): string {
 const WOORDEN = [
     'nl' => [
         'naam' => 'Nederlands', 'film' => 'Film', 'event' => 'Event', 'overFilm' => ['Over', 'de film.'], 'overEvent' => ['Over', 'het event.'],
-        'onderdeel' => 'Onderdeel van', 'kaarten' => 'Kaarten', 'wanneer' => 'Wanneer', 'programma' => 'Het hele programma',
+        'onderdeel' => 'Onderdeel van', 'kaarten' => 'Kaarten', 'wanneer' => 'Wanneer', 'programma' => 'Het hele programma', 'verder' => 'Lees verder',
         'bestel' => 'Bestel kaarten', 'reserveer' => 'Reserveer gratis', 'elders' => 'Kaarten kopen', 'elderstip' => 'opent een andere site', 'gratis' => 'Gratis toegang',
         'inloop' => 'Loop gewoon binnen', 'volgt' => 'Kaartverkoop volgt', 'uitverkocht' => 'Uitverkocht', 'geannuleerd' => 'Geannuleerd',
         'geweest' => 'Geweest', 'locatie' => 'Locatie volgt', 'verplaatst' => 'Verplaatst. Eerst: {x}.', 'trailer' => 'Trailer', 'speel' => 'Speel de trailer',
@@ -187,7 +273,7 @@ const WOORDEN = [
             'fout409' => 'Dit aantal is niet meer vrij. Kies er minder.', 'fout429' => 'Er zijn net veel bestellingen gedaan. Probeer het over een uur opnieuw, of mail ons.']],
     'en' => [
         'naam' => 'English', 'film' => 'Film', 'event' => 'Event', 'overFilm' => ['About', 'the film.'], 'overEvent' => ['About', 'the event.'],
-        'onderdeel' => 'Part of', 'kaarten' => 'Tickets', 'wanneer' => 'When', 'programma' => 'The full programme',
+        'onderdeel' => 'Part of', 'kaarten' => 'Tickets', 'wanneer' => 'When', 'programma' => 'The full programme', 'verder' => 'Read on',
         'bestel' => 'Order tickets', 'reserveer' => 'Reserve for free', 'elders' => 'Buy tickets', 'elderstip' => 'opens another site', 'gratis' => 'Free entry',
         'inloop' => 'Just walk in', 'volgt' => 'Ticket sales coming soon', 'uitverkocht' => 'Sold out', 'geannuleerd' => 'Cancelled',
         'geweest' => 'Past', 'locatie' => 'Location to follow', 'verplaatst' => 'Moved. It was: {x}.', 'trailer' => 'Trailer', 'speel' => 'Play the trailer',
@@ -209,7 +295,7 @@ const WOORDEN = [
             'fout409' => 'That many tickets are no longer available. Please choose fewer.', 'fout429' => 'There have been many orders just now. Try again in an hour, or email us.']],
     'sv' => [
         'naam' => 'Svenska', 'film' => 'Film', 'event' => 'Evenemang', 'overFilm' => ['Om', 'filmen.'], 'overEvent' => ['Om', 'evenemanget.'],
-        'onderdeel' => 'Del av', 'kaarten' => 'Biljetter', 'wanneer' => 'När', 'programma' => 'Hela programmet',
+        'onderdeel' => 'Del av', 'kaarten' => 'Biljetter', 'wanneer' => 'När', 'programma' => 'Hela programmet', 'verder' => 'Läs vidare',
         'bestel' => 'Beställ biljetter', 'reserveer' => 'Boka gratis', 'elders' => 'Köp biljetter', 'elderstip' => 'öppnar en annan webbplats', 'gratis' => 'Fri entré',
         'inloop' => 'Kom bara in', 'volgt' => 'Biljettförsäljningen startar snart', 'uitverkocht' => 'Slutsålt', 'geannuleerd' => 'Inställt',
         'geweest' => 'Har varit', 'locatie' => 'Plats meddelas', 'verplaatst' => 'Flyttat. Tidigare: {x}.', 'trailer' => 'Trailer', 'speel' => 'Spela trailern',
@@ -231,7 +317,7 @@ const WOORDEN = [
             'fout409' => 'Så många biljetter finns inte kvar. Välj färre.', 'fout429' => 'Det har gjorts många beställningar nyss. Försök igen om en timme eller mejla oss.']],
     'ru' => [
         'naam' => 'Русский', 'film' => 'Фильм', 'event' => 'Событие', 'overFilm' => ['О', 'фильме.'], 'overEvent' => ['О', 'событии.'],
-        'onderdeel' => 'Часть программы', 'kaarten' => 'Билеты', 'wanneer' => 'Когда', 'programma' => 'Вся программа',
+        'onderdeel' => 'Часть программы', 'kaarten' => 'Билеты', 'wanneer' => 'Когда', 'programma' => 'Вся программа', 'verder' => 'Читать дальше',
         'bestel' => 'Заказать билеты', 'reserveer' => 'Забронировать бесплатно', 'elders' => 'Купить билеты', 'elderstip' => 'откроется другой сайт', 'gratis' => 'Вход свободный',
         'inloop' => 'Просто приходите', 'volgt' => 'Продажа билетов скоро начнётся', 'uitverkocht' => 'Билеты распроданы', 'geannuleerd' => 'Отменено',
         'geweest' => 'Уже прошло', 'locatie' => 'Место будет объявлено', 'verplaatst' => 'Перенесено. Было: {x}.', 'trailer' => 'Трейлер', 'speel' => 'Смотреть трейлер',

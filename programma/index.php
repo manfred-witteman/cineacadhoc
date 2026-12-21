@@ -68,7 +68,7 @@ $dagen = array_values(array_unique(array_column(array_filter($momenten, static f
 $groot = array_slice(array_values(array_filter($dagen, static function ($d) use ($dagen) { return substr($d, 0, 7) === substr($dagen[0], 0, 7); })), 0, 4);
 
 $basis = 'https://www.cineac.amsterdam';
-$zin = preg_replace('/\s+/u', ' ', $tekst['tekst']);
+$zin = preg_replace('/\s+/u', ' ', zonderEmoji($tekst['tekst']));
 $omschrijving = trim(ucfirst(dagTekst($m['date'], $taal)) . ', ' . tijdTekst((string)$m['time'], $taal) . '. ' . ($ondertitel !== '' ? $ondertitel . '. ' : '') . $zin);
 if (mb_strlen($omschrijving) > 200) $omschrijving = rtrim(mb_substr($omschrijving, 0, 197)) . '…';
 $talen = array_values(array_filter(['nl', 'en', 'sv', 'ru'], static function ($t) use ($m, $taal) {
@@ -110,7 +110,9 @@ $stand = static function (array $x) use ($geweest, $betalenKan): string {
     return $soort === 'paid' && $betalenKan ? 'bestel' : 'volgt';
 };
 $kanBestellen = (bool)array_filter($momenten, static function ($x) use ($stand) { return in_array($stand($x), ['bestel', 'reserveer'], true); });
-$heeftOver = $tekst['tekst'] !== '' || $trailer || $trailerZoek !== '' || $onderdelen;
+[$begin, $beginIsAlles] = beginVan($tekst['tekst']);
+$tekstBeneden = $tekst['tekst'] !== '' && !$beginIsAlles; // een korte tekst staat al helemaal bovenaan
+$heeftOver = $tekstBeneden || $trailer || $trailerZoek !== '' || $onderdelen;
 
 $nonce = base64_encode(random_bytes(16));
 $events = eventsAdres();
@@ -243,12 +245,22 @@ $woordLengte = max(array_map('mb_strlen', preg_split('/[\s\-]+/u', $titel) ?: [$
 <?php if ($ondertitel !== ''): ?>
           <p class="film__onder" data-toon="op"><?= $h($ondertitel) ?></p>
 <?php endif ?>
+          <div class="film__dagregel">
           <p class="film__dagen" data-toon="op">
 <?php foreach ($groot as $i => $d): ?>
             <?= $i ? '<i class="dag__punt">·</i>' : '' ?><span class="dag"><?= (int)substr($d, 8) ?></span>
 <?php endforeach ?>
             <span class="maand"><?= $h(MAANDEN[$taal][(int)substr($groot[0], 5, 2) - 1] . ' ' . substr($groot[0], 0, 4)) ?></span>
           </p>
+<?php if ($begin !== ''): ?>
+          <div class="film__begin" data-toon="op">
+            <p><?= $h($begin) ?></p>
+<?php if ($tekstBeneden): ?>
+            <a class="stil stil--neer" href="#over"><?= $door($w['verder']) . $pijl ?></a>
+<?php endif ?>
+          </div>
+<?php endif ?>
+          </div>
         </div>
 
         <div class="film__kaarten" id="kaarten">
@@ -321,16 +333,14 @@ $woordLengte = max(array_map('mb_strlen', preg_split('/[\s\-]+/u', $titel) ?: [$
 
 <?php if ($heeftOver): $kopregels = $event ? $w['overEvent'] : $w['overFilm']; ?>
   <!-- 02 Waar het over gaat =============================================== -->
-  <section class="over" data-tone="card" id="over"<?= $tekst['tekst'] === '' && !$trailer && !$onderdelen ? ' data-alleen-trailer' : '' ?>>
+  <section class="over" data-tone="card" id="over"<?= !$tekstBeneden && !$trailer && !$onderdelen ? ' data-alleen-trailer' : '' ?>>
     <span class="kier" aria-hidden="true"></span>
     <span class="korrel" aria-hidden="true"></span>
     <div class="wrap over__in">
-<?php if ($tekst['tekst'] !== ''): ?>
+<?php if ($tekstBeneden): ?>
       <h2 class="titel over__titel" data-toon="regels"><span><?= $h($kopregels[0]) ?></span><span><?= $h($kopregels[1]) ?></span></h2>
       <div class="body over__tekst" data-toon="op">
-<?php foreach (preg_split('/\R\s*\R/u', $tekst['tekst']) ?: [] as $alinea): if (trim($alinea) !== ''): ?>
-        <p><?= nl2br($h(trim($alinea)), false) ?></p>
-<?php endif; endforeach ?>
+        <?= tekstHtml($tekst['tekst']) . "\n" ?>
       </div>
 <?php endif ?>
       <div class="over__trailer" data-trailer="<?= $h($trailer ? $json($trailer) : '') ?>" data-zoek="<?= $h($trailerZoek) ?>"<?= $trailer ? '' : ' hidden' ?>>
