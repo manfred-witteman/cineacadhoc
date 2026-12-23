@@ -246,10 +246,12 @@ function mailing_send_variant_to(array $subscriber, array $mailing): bool {
     return mailing_send_to($subscriber, $subject, $body, $bodyHtml);
 }
 
+// Alleen de directe link, geen mailto: Apple Mail koos anders de mailroute, en die afmeldingen
+// belandden als losse mail in een postvak dat niemand automatisch uitleest.
 function unsubscribe_headers(array $s): array {
     $url = nb_base() . '/afmelden.php?t=' . $s['token'];
     return [
-        'List-Unsubscribe: <' . $url . '>, <mailto:' . NB_FROM_EMAIL . '?subject=afmelden>',
+        'List-Unsubscribe: <' . $url . '>',
         'List-Unsubscribe-Post: List-Unsubscribe=One-Click',
     ];
 }
