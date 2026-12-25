@@ -40,6 +40,10 @@ if (empty($_SESSION['admin'])) {
         if (time() - $last < 60) {
             page('Even geduld', '<p>Er is net al een inloglink verstuurd naar ' . h(NB_ADMIN_EMAIL) . '. Kijk in die mailbox.</p>');
         }
+        if (!limit_ok('inloglink', visitor_key(), NB_LOGIN_PER_BEZOEKER, 3600)) {
+            http_response_code(429);
+            page('Even geduld', '<p>Er zijn net te veel inloglinks aangevraagd. Probeer het over een uur opnieuw.</p>');
+        }
         $t = new_token();
         $db->prepare('INSERT INTO admin_tokens (token, created_at, expires_at) VALUES (?, ?, ?)')
            ->execute([$t, time(), time() + 15 * 60]);
@@ -178,7 +182,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     $out = fopen('php://output', 'w');
     fputcsv($out, ['email', 'naam', 'taal', 'status', 'bron', 'aangemeld', 'bevestigd', 'afgemeld']);
     foreach ($db->query('SELECT * FROM subscribers ORDER BY id') as $s) {
-        fputcsv($out, [$s['email'], $s['name'], $s['lang'], $s['status'], $s['source'], $s['created_at'], $s['confirmed_at'], $s['unsubscribed_at']]);
+        fputcsv($out, [csv_cell($s['email']), csv_cell($s['name']), $s['lang'], $s['status'], $s['source'], $s['created_at'], $s['confirmed_at'], $s['unsubscribed_at']]);
     }
     exit;
 }

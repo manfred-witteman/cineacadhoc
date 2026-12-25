@@ -76,6 +76,13 @@ function db(): PDO {
             ok INTEGER NOT NULL,
             PRIMARY KEY (mailing_id, subscriber_id)
         );
+        CREATE TABLE IF NOT EXISTS limits (
+            what TEXT NOT NULL,
+            key_hash TEXT NOT NULL,
+            attempts INTEGER NOT NULL,
+            started_at INTEGER NOT NULL,
+            PRIMARY KEY (what, key_hash)
+        );
     ");
     $mailingColumns = array_column($pdo->query('PRAGMA table_info(mailings)')->fetchAll(), 'name');
     if (!in_array('body_html', $mailingColumns, true)) {
@@ -89,6 +96,63 @@ function db(): PDO {
 
 function now(): string { return date('Y-m-d H:i:s'); }
 function new_token(): string { return bin2hex(random_bytes(24)); }
+
+/* ---------- limieten op mail ---------- */
+
+// Zonder limiet kan iemand via het formulier onbeperkt mail naar andermans adres laten sturen. Dat is vervelend
+// voor die persoon, en onze eigen mail belandt daarna in de spam.
+const NB_PER_ONTVANGER = 3;        // bevestigingsmails per adres per dag
+const NB_PER_BEZOEKER  = 10;       // aanmeldingen per internetadres per uur; ruim, want een zaal deelt één wifi
+const NB_LOGIN_PER_BEZOEKER = 5;   // inloglinks per internetadres per uur
+
+// Events meldt bezoekers aan die bij een reservering het vinkje zetten. Die komen allemaal van het adres van de
+// server zelf; Events begrenst ze daar per bezoeker. De limiet per ontvanger geldt hier ook voor hen.
+const NB_EIGEN_SERVER = ['45.82.191.234', '2a0e:7280:0:191:234:777:0:1'];
+
+/** Telt één poging en zegt of die nog mag. Bewaart alleen een afdruk van het adres, hooguit een dag of twee. */
+function limit_ok(string $what, string $key, int $max, int $seconds): bool {
+    $db = db();
+    $now = time();
+    $hash = hash('sha256', $key);
+    // Eén opdracht die telt én het venster ververst: ook bij veel verzoeken tegelijk telt elke poging mee.
+    $db->prepare('INSERT INTO limits (what, key_hash, attempts, started_at) VALUES (:w, :k, 1, :n)
+                  ON CONFLICT (what, key_hash) DO UPDATE SET
+                    attempts   = CASE WHEN started_at <= :oud THEN 1 ELSE attempts + 1 END,
+                    started_at = CASE WHEN started_at <= :oud THEN :n ELSE started_at END')
+       ->execute([':w' => $what, ':k' => $hash, ':n' => $now, ':oud' => $now - $seconds]);
+    $st = $db->prepare('SELECT attempts FROM limits WHERE what=? AND key_hash=?');
+    $st->execute([$what, $hash]);
+    $n = (int)$st->fetchColumn();
+    if (random_int(1, 50) === 1) $db->prepare('DELETE FROM limits WHERE started_at < ?')->execute([$now - 86400]);
+    return $n <= $max;
+}
+
+/** Het internetadres van de bezoeker. Bij IPv6 het blok van één aansluiting: daarbinnen kan iemand eindeloos wisselen. */
+function visitor_key(): string {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $bin = @inet_pton($ip);
+    return $bin !== false && strlen($bin) === 16 ? bin2hex(substr($bin, 0, 8)) : $ip;
+}
+
+function is_own_server(): bool {
+    $bin = @inet_pton((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+    foreach (NB_EIGEN_SERVER as $ip) if ($bin !== false && $bin === inet_pton($ip)) return true;
+    return false;
+}
+
+/** De mailbox achter een adres: naam+iets@ en bij Gmail ook n.a.a.m@ komen in dezelfde bus. */
+function mailbox_key(string $email): string {
+    [$local, $domain] = explode('@', strtolower($email), 2) + ['', ''];
+    $local = explode('+', $local, 2)[0];
+    if (in_array($domain, ['gmail.com', 'googlemail.com'], true)) { $local = str_replace('.', '', $local); $domain = 'gmail.com'; }
+    return $local . '@' . $domain;
+}
+
+/** Een cel voor de CSV. Excel voert een cel die met = + - of @ begint uit als formule; een ' ervoor maakt er tekst van. */
+function csv_cell(?string $s): string {
+    $s = (string)$s;
+    return $s !== '' && strpbrk($s[0], "=+-@\t\r") !== false ? "'" . $s : $s;
+}
 
 /* ---------- adressen en links ---------- */
 
@@ -157,19 +221,18 @@ function signature(): string {
     return "Cineac Amsterdam\nReguliersbreestraat 31\nwww.cineac.amsterdam";
 }
 
-function greeting_name(string $name): string { return $name !== '' ? ' ' . $name : ''; }
-
+// Zonder de naam: die heeft een onbekende ingevuld, en zo kon hij eigen tekst en links naar een ander laten mailen.
 function send_confirmation(array $s): bool {
     $url = nb_base() . '/bevestig.php?t=' . $s['token'];
     if ($s['lang'] === 'en') {
         $subject = 'Please confirm your subscription to the Cineac';
-        $body = "Hello" . greeting_name($s['name']) . ",\n\n"
+        $body = "Hello,\n\n"
               . "Click the link below to confirm. Then we'll keep you posted on the programme at the Cineac.\n\n"
               . "$url\n\n"
               . "Didn't sign up? Then you can ignore this email.\n\n" . signature();
     } else {
         $subject = 'Bevestig je aanmelding voor de Cineac';
-        $body = "Hallo" . greeting_name($s['name']) . ",\n\n"
+        $body = "Hallo,\n\n"
               . "Klik op de link hieronder om je aanmelding te bevestigen. Dan houden we je op de hoogte van het programma in de Cineac.\n\n"
               . "$url\n\n"
               . "Heb je je niet aangemeld? Dan kun je deze mail negeren.\n\n" . signature();

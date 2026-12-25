@@ -27,6 +27,12 @@ niet meer in de pagina's zelf maar in `stijl.css`; de beweging in `beweging.js`.
 Een pagina wijzigen is dus: de HTML aanpassen, opslaan, verversen. Alleen
 `programma/` en `nieuwsbrief/` zijn PHP.
 
+De nieuwsbrief verstuurt hooguit 3 bevestigingsmails per adres per dag en telt 10 aanmeldingen per
+internetadres per uur (`NB_PER_ONTVANGER` en `NB_PER_BEZOEKER` in `nieuwsbrief/lib.php`). Events meldt
+bezoekers aan vanaf het adres van de server zelf; dat staat in `NB_EIGEN_SERVER` en telt niet mee per
+internetadres. **Verhuist Events naar een andere server, pas dat adres dan aan**, anders lopen
+aanmeldingen bij drukke kaartverkoop tegen de limiet.
+
 **Pas bij elke wijziging beide talen aan.** De Nederlandse en Engelse pagina's
 hebben dezelfde structuur en dezelfde klassen; alleen de tekst verschilt.
 
